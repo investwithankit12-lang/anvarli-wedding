@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard | Rishan Events</title>
+  <title>Admin Dashboard | Occasios</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/jpeg" href="assets/images/rishan-logo.jpg">
+  <link rel="icon" type="image/png" href="assets/images/occasios-logo.png">
 
   <!-- Preconnect to Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,17 +14,17 @@
 
   <style>
     :root {
-      --color-bg-deep: #180306;
-      --color-bg-garnet: #2C060D;
-      --color-bg-card: rgba(45, 8, 14, 0.95);
+      --color-bg-deep: #060205;
+      --color-bg-garnet: #100207;
+      --color-bg-card: rgba(22, 4, 10, 0.88);
       --color-gold: #D4AF37;
-      --color-gold-light: #F3E5AB;
-      --color-gold-warm: #E5B24A;
-      --color-gold-glow: rgba(212, 175, 55, 0.2);
-      --color-border: rgba(212, 175, 55, 0.3);
-      --color-text-main: #FFF8EE;
-      --color-text-muted: #E8DAC8;
-      --color-text-faint: #A89588;
+      --color-gold-light: #FBF0CC;
+      --color-gold-warm: #E8B953;
+      --color-gold-glow: rgba(212, 175, 55, 0.28);
+      --color-border: rgba(212, 175, 55, 0.35);
+      --color-text-main: #FFFDF8;
+      --color-text-muted: #EADBCE;
+      --color-text-faint: #BFAEA0;
       --color-danger: #E63946;
       --color-success: #2A9D8F;
       --font-display: 'Cormorant Garamond', Georgia, serif;
@@ -40,10 +40,11 @@
     body {
       background-color: var(--color-bg-deep);
       background-image: 
-        radial-gradient(circle at 50% 10%, rgba(95, 14, 28, 0.5) 0%, rgba(24, 3, 6, 0.98) 80%),
+        radial-gradient(ellipse 90% 70% at 50% 10%, rgba(212, 175, 55, 0.20) 0%, rgba(135, 16, 42, 0.24) 45%, rgba(6, 2, 5, 0.98) 85%),
         url("assets/patterns/kolka-gold.svg");
-      background-repeat: repeat;
-      background-size: auto, 120px 120px;
+      background-repeat: no-repeat, repeat;
+      background-size: 100% 1000px, 120px 120px;
+      background-attachment: fixed;
       color: var(--color-text-main);
       font-family: var(--font-body);
       min-height: 100vh;
@@ -691,8 +692,8 @@
   <header class="admin-header">
     <div class="header-inner">
       <div class="brand-section">
-        <img src="assets/images/rishan-logo.jpg" alt="Rishan Events" width="40" height="33" style="border-radius:6px; border:1px solid rgba(212,175,55,0.45); box-shadow:0 2px 8px rgba(0,0,0,0.5); object-fit:contain; background:#2D050C;">
-        <span class="brand-title">RISHAN EVENTS</span>
+        <img src="assets/images/occasios-logo.png" alt="Occasios Logo" width="70" height="35" style="object-fit:contain; filter:drop-shadow(0 2px 8px rgba(212,175,55,0.45));">
+        <span class="brand-title">OCCASIOS</span>
         <span class="admin-badge">Admin Portal</span>
       </div>
 
@@ -825,7 +826,7 @@
           <h2 class="panel-title">Client Enquiries &amp; Submissions</h2>
           <p class="panel-subtitle">All public website contact submissions saved securely to database with address and timestamps.</p>
         </div>
-        <a href="/api/admin/enquiries/export" class="btn btn-gold" id="btn-export-csv" download="rishan_enquiries_export.csv">
+        <a href="/api/admin/enquiries/export" class="btn btn-gold" id="btn-export-csv" download="occasios_enquiries_export.csv">
           &#8681; Export to CSV
         </a>
       </div>

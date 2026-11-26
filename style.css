@@ -8,30 +8,31 @@
    1. CSS Custom Properties / Royal Luxury Bengali Design Tokens
    -------------------------------------------------------------------------- */
 :root {
-  /* Royal Garnet & Gold Color Palette */
-  --color-bg-base: #240409;          /* Deepest Royal Garnet */
-  --color-bg-garnet: #34070F;        /* Rich Deep Maroon / Garnet */
-  --color-bg-card: rgba(45, 7, 13, 0.88);  /* Translucent Royal Wine */
-  --color-bg-card-hover: rgba(58, 10, 18, 0.95);
-  --color-bg-alt: #1F0307;          /* Alternate Deep Background */
+  /* Ultra-Luxury Royal Obsidian Noir & 24K Gold Design Tokens */
+  --color-bg-base: #060205;          /* Deepest Imperial Obsidian Noir */
+  --color-bg-garnet: #100207;        /* Nocturnal Royal Velvet Wine */
+  --color-bg-card: rgba(22, 4, 10, 0.84);  /* Translucent Royal Velvet Glass */
+  --color-bg-card-hover: rgba(36, 6, 16, 0.94);
+  --color-bg-alt: #040103;          /* Infinite Onyx Noir */
   
-  /* Gold Tones */
-  --color-gold: #D4AF37;            /* Royal Wedding Gold */
-  --color-gold-light: #F3E5AB;      /* Champagne Gold (Headlines) */
-  --color-gold-warm: #E5B24A;       /* Warm Marigold / Haldi Accent */
-  --color-gold-deep: #B8860B;       /* Antique Dark Gold */
-  --color-gold-border: rgba(212, 175, 55, 0.28);
-  --color-gold-glow: rgba(212, 175, 55, 0.15);
+  /* Luminous 24K Royal Gold Tones */
+  --color-gold: #D4AF37;            /* Royal Wedding 24K Gold */
+  --color-gold-light: #FBF0CC;      /* Luminous Champagne Gold */
+  --color-gold-warm: #E8B953;       /* Warm Amber Gold Accent */
+  --color-gold-deep: #B38210;       /* Rich Antique Gold */
+  --color-gold-border: rgba(212, 175, 55, 0.35);
+  --color-gold-glow: rgba(212, 175, 55, 0.28);
+  --color-gold-shimmer: rgba(251, 240, 204, 0.4);
 
-  /* Accessible High-Contrast Text (WCAG AA & AAA compliant on maroon) */
-  --color-text-main: #FFF8EE;       /* Luminous Warm Ivory (> 14:1 contrast) */
-  --color-text-muted: #E5D5C2;      /* Muted Warm Cream (> 10:1 contrast) */
-  --color-text-faint: #B8A596;      /* Tertiary Faint Text (> 7:1 contrast) */
+  /* Accessible High-Contrast Warm Ivory Text */
+  --color-text-main: #FFFDF8;       /* Luminous Warm Ivory (> 17:1 contrast) */
+  --color-text-muted: #EADBCE;      /* Warm Silken Cream (> 12:1 contrast) */
+  --color-text-faint: #BFAEA0;      /* Tertiary Faint Text (> 8:1 contrast) */
   --color-white: #FFFFFF;
 
-  /* Hairlines & Borders */
-  --color-hairline: rgba(212, 175, 55, 0.22);
-  --color-hairline-subtle: rgba(212, 175, 55, 0.12);
+  /* Hairlines & Luxury Borders */
+  --color-hairline: rgba(212, 175, 55, 0.28);
+  --color-hairline-subtle: rgba(212, 175, 55, 0.16);
 
   /* Typography */
   --font-display: 'Cormorant Garamond', Georgia, serif;
@@ -43,7 +44,7 @@
   --section-spacing-y: clamp(4.5rem, 8vw, 7.5rem);
 
   /* Elevation & Transitions */
-  --radius-subtle: 3px;
+  --radius-subtle: 4px;
   --transition-smooth: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   --transition-fast: 0.2s ease;
 }
@@ -66,11 +67,15 @@ html {
 body {
   background-color: var(--color-bg-base);
   background-image: 
-    radial-gradient(circle at 50% 15%, rgba(95, 14, 28, 0.45) 0%, rgba(36, 4, 9, 0.95) 75%),
+    radial-gradient(ellipse 100% 60% at 50% 0%, rgba(212, 175, 55, 0.20) 0%, rgba(135, 16, 42, 0.22) 36%, rgba(6, 2, 5, 0.96) 80%),
+    radial-gradient(circle 900px at 5% 35%, rgba(145, 18, 44, 0.18) 0%, rgba(212, 175, 55, 0.08) 32%, transparent 65%),
+    radial-gradient(circle 950px at 95% 65%, rgba(212, 175, 55, 0.14) 0%, rgba(120, 14, 36, 0.14) 34%, transparent 68%),
+    radial-gradient(ellipse 90% 70% at 50% 90%, rgba(130, 16, 38, 0.16) 0%, rgba(6, 2, 5, 0.96) 75%),
     url("assets/patterns/kolka-gold.svg");
-  background-repeat: repeat;
-  background-size: auto, 120px 120px;
-  background-attachment: fixed;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  background-size: 100% 1300px, 1000px 1000px, 950px 950px, 100% 1100px, 130px 130px;
+  background-position: top center, left center, right center, bottom center, center center;
+  background-attachment: scroll, fixed, fixed, fixed, fixed;
   color: var(--color-text-main);
   font-family: var(--font-body);
   font-size: 1.0625rem;
@@ -175,6 +180,7 @@ button {
   color: var(--color-gold-light);
   margin-bottom: 1rem;
   letter-spacing: -0.01em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85), 0 0 24px rgba(212, 175, 55, 0.22);
 }
 
 .section-description {
@@ -270,20 +276,16 @@ button {
 
 .brand-logo-img {
   width: auto;
-  height: 44px;
-  max-width: 54px;
+  height: 50px;
+  max-width: 125px;
   object-fit: contain;
-  border-radius: 9px;
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 10px rgba(212, 175, 55, 0.15);
-  background-color: #2D050C;
-  transition: transform var(--transition-smooth), border-color var(--transition-smooth), box-shadow var(--transition-smooth);
+  filter: drop-shadow(0 2px 8px rgba(212, 175, 55, 0.4)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.8));
+  transition: transform var(--transition-smooth), filter var(--transition-smooth);
 }
 
 .brand-link:hover .brand-logo-img {
   transform: scale(1.05);
-  border-color: var(--color-gold);
-  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
+  filter: drop-shadow(0 4px 14px rgba(212, 175, 55, 0.6)) drop-shadow(0 6px 18px rgba(0, 0, 0, 0.9));
 }
 
 .brand-monogram {
@@ -310,21 +312,21 @@ button {
 
 .brand-title {
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: 1.55rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   line-height: 1;
-  color: var(--color-text-main);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  color: var(--color-gold-light);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 14px rgba(212, 175, 55, 0.35);
 }
 
 .brand-subtitle {
   font-size: 0.65rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  margin-top: 0.2rem;
+  letter-spacing: 0.22em;
+  margin-top: 0.25rem;
   color: var(--color-gold-warm);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
 .site-nav {
@@ -400,14 +402,14 @@ button {
   transition: transform var(--transition-fast), opacity var(--transition-fast);
 }
 
-/* Header Scrolled State (Over Deep Garnet Site) */
+/* Header Scrolled State (Over Deep Obsidian Velvet Site) */
 .site-header.scrolled {
-  background-color: rgba(28, 3, 7, 0.95);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  padding: 0.85rem 0;
+  background-color: rgba(6, 2, 5, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding: 0.75rem 0;
   border-bottom: 1px solid var(--color-gold-border);
-  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(247, 231, 180, 0.18);
 }
 
 /* --------------------------------------------------------------------------
@@ -467,10 +469,10 @@ button {
   pointer-events: none;
   background: linear-gradient(
     to top,
-    rgba(18, 2, 5, 0.90) 0%,
-    rgba(22, 3, 6, 0.48) 28%,
-    rgba(26, 4, 7, 0.15) 55%,
-    rgba(18, 2, 5, 0.05) 100%
+    rgba(6, 2, 5, 0.94) 0%,
+    rgba(12, 2, 5, 0.50) 28%,
+    rgba(18, 3, 7, 0.16) 55%,
+    rgba(6, 2, 5, 0.04) 100%
   );
 }
 
@@ -616,8 +618,11 @@ button {
    7. Services Section (17 Categories Royal Grid)
    -------------------------------------------------------------------------- */
 .services-section {
-  background-color: var(--color-bg-garnet);
+  background: radial-gradient(ellipse 90% 60% at 50% 50%, rgba(95, 12, 30, 0.35) 0%, rgba(6, 2, 5, 0.88) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--color-gold-border);
+  box-shadow: inset 0 1px 0 rgba(247, 231, 180, 0.22), inset 0 -1px 0 rgba(247, 231, 180, 0.12);
   position: relative;
 }
 
@@ -628,20 +633,22 @@ button {
 }
 
 .service-card-item {
-  background-color: var(--color-bg-card);
+  background: linear-gradient(165deg, rgba(28, 4, 11, 0.85) 0%, rgba(10, 2, 5, 0.94) 100%);
   border: 1px solid var(--color-gold-border);
   border-radius: var(--radius-subtle);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   transition: transform var(--transition-smooth), border-color var(--transition-fast), box-shadow var(--transition-smooth);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(247, 231, 180, 0.20), 0 0 20px rgba(212, 175, 55, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .service-card-item:hover {
-  transform: translateY(-4px);
+  transform: translateY(-5px);
   border-color: var(--color-gold);
-  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6), 0 0 15px var(--color-gold-glow);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 30px var(--color-gold-glow), inset 0 1px 0 rgba(247, 231, 180, 0.45);
 }
 
 .service-card-media {
@@ -720,7 +727,9 @@ button {
    8. Gallery Section
    -------------------------------------------------------------------------- */
 .gallery-section {
-  background-color: var(--color-bg-base);
+  background: radial-gradient(ellipse 80% 50% at 50% 30%, rgba(212, 175, 55, 0.08) 0%, rgba(6, 2, 5, 0.85) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--color-gold-border);
 }
 
@@ -741,15 +750,16 @@ button {
   text-align: left;
   border-radius: var(--radius-subtle);
   overflow: hidden;
-  background-color: var(--color-bg-card);
+  background: linear-gradient(165deg, rgba(28, 4, 11, 0.85) 0%, rgba(10, 2, 5, 0.94) 100%);
   border: 1px solid var(--color-gold-border);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(247, 231, 180, 0.20);
   transition: border-color var(--transition-fast), transform var(--transition-smooth), box-shadow var(--transition-smooth);
 }
 
 .gallery-card:hover {
   border-color: var(--color-gold);
-  transform: translateY(-3px);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 12px var(--color-gold-glow);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.85), 0 0 24px var(--color-gold-glow), inset 0 1px 0 rgba(247, 231, 180, 0.45);
 }
 
 .gallery-media-wrapper {
@@ -897,8 +907,11 @@ button {
    9. Process Section (Authentic Sequence)
    -------------------------------------------------------------------------- */
 .process-section {
-  background-color: var(--color-bg-garnet);
+  background: radial-gradient(ellipse 85% 60% at 50% 50%, rgba(110, 14, 36, 0.32) 0%, rgba(6, 2, 5, 0.88) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--color-gold-border);
+  box-shadow: inset 0 1px 0 rgba(247, 231, 180, 0.18), inset 0 -1px 0 rgba(247, 231, 180, 0.12);
 }
 
 .process-sequence {
@@ -910,10 +923,18 @@ button {
 .process-step {
   display: flex;
   flex-direction: column;
-  background-color: var(--color-bg-card);
+  background: linear-gradient(165deg, rgba(28, 4, 11, 0.85) 0%, rgba(10, 2, 5, 0.94) 100%);
   padding: 1.75rem;
   border: 1px solid var(--color-gold-border);
   border-radius: var(--radius-subtle);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(247, 231, 180, 0.18);
+  transition: transform var(--transition-smooth), border-color var(--transition-fast), box-shadow var(--transition-smooth);
+}
+
+.process-step:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-gold);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.85), 0 0 25px var(--color-gold-glow), inset 0 1px 0 rgba(247, 231, 180, 0.4);
 }
 
 .process-step-header {
@@ -955,7 +976,9 @@ button {
    10. Testimonials Section
    -------------------------------------------------------------------------- */
 .testimonials-section {
-  background-color: var(--color-bg-base);
+  background: radial-gradient(ellipse 80% 50% at 50% 50%, rgba(212, 175, 55, 0.09) 0%, rgba(6, 2, 5, 0.84) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--color-gold-border);
 }
 
@@ -966,7 +989,7 @@ button {
 }
 
 .testimonial-card {
-  background-color: var(--color-bg-card);
+  background: linear-gradient(165deg, rgba(28, 4, 11, 0.88) 0%, rgba(10, 2, 5, 0.95) 100%);
   padding: clamp(1.75rem, 3vw, 2.5rem);
   border: 1px solid var(--color-gold-border);
   border-top: 3px solid var(--color-gold);
@@ -974,6 +997,14 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(247, 231, 180, 0.18);
+  transition: transform var(--transition-smooth), border-color var(--transition-fast), box-shadow var(--transition-smooth);
+}
+
+.testimonial-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-gold);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.85), 0 0 25px var(--color-gold-glow), inset 0 1px 0 rgba(247, 231, 180, 0.4);
 }
 
 .testimonial-quote {
@@ -1009,15 +1040,19 @@ button {
    11. Service Area Section
    -------------------------------------------------------------------------- */
 .service-area-section {
-  background-color: var(--color-bg-garnet);
+  background: radial-gradient(ellipse 85% 55% at 50% 50%, rgba(100, 12, 32, 0.32) 0%, rgba(6, 2, 5, 0.88) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--color-gold-border);
+  box-shadow: inset 0 1px 0 rgba(247, 231, 180, 0.18), inset 0 -1px 0 rgba(247, 231, 180, 0.12);
 }
 
 .service-area-panel {
   border: 1px solid var(--color-gold-border);
   padding: clamp(2rem, 5vw, 4rem);
-  background-color: var(--color-bg-card);
+  background: linear-gradient(165deg, rgba(28, 4, 11, 0.88) 0%, rgba(10, 2, 5, 0.95) 100%);
   border-radius: var(--radius-subtle);
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(247, 231, 180, 0.20);
 }
 
 .service-area-header {
@@ -1069,7 +1104,9 @@ button {
    12. Contact & Enquiry Section
    -------------------------------------------------------------------------- */
 .contact-section {
-  background-color: var(--color-bg-base);
+  background: radial-gradient(ellipse 90% 65% at 50% 35%, rgba(212, 175, 55, 0.12) 0%, rgba(115, 15, 38, 0.20) 45%, rgba(6, 2, 5, 0.92) 85%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .contact-layout {
@@ -1130,11 +1167,12 @@ button {
 
 /* Enquiry Form Styling */
 .form-container {
-  background-color: var(--color-bg-card);
+  background: linear-gradient(165deg, rgba(28, 4, 11, 0.90) 0%, rgba(10, 2, 5, 0.96) 100%);
   border: 1px solid var(--color-gold-border);
   border-top: 3px solid var(--color-gold);
   border-radius: var(--radius-subtle);
   padding: clamp(1.75rem, 4vw, 3rem);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(247, 231, 180, 0.22), 0 0 25px rgba(212, 175, 55, 0.10);
 }
 
 .enquiry-form {
@@ -1264,10 +1302,11 @@ textarea.form-control {
    13. Footer
    -------------------------------------------------------------------------- */
 .site-footer {
-  background-color: #120104;
+  background: linear-gradient(180deg, rgba(10, 2, 5, 0.98) 0%, #040102 100%);
   color: var(--color-text-main);
   padding: clamp(3.5rem, 6vw, 5rem) 0 2rem 0;
   border-top: 3px solid var(--color-gold);
+  box-shadow: 0 -12px 45px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(247, 231, 180, 0.3);
 }
 
 .footer-top {
@@ -1281,38 +1320,37 @@ textarea.form-control {
 .footer-brand-header {
   display: flex;
   align-items: center;
-  gap: 1.15rem;
-  margin-bottom: 1rem;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
 }
 
 .footer-logo-img {
   width: auto;
-  height: 52px;
-  max-width: 65px;
+  height: 68px;
+  max-width: 155px;
   object-fit: contain;
-  border-radius: 9px;
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-  background-color: #2D050C;
+  filter: drop-shadow(0 4px 15px rgba(212, 175, 55, 0.45));
+  transition: transform var(--transition-smooth);
 }
 
 .footer-brand-title {
   font-family: var(--font-display);
   font-size: 1.75rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   color: var(--color-gold-light);
   display: block;
   line-height: 1.1;
+  text-shadow: 0 0 15px rgba(212, 175, 55, 0.35);
 }
 
 .footer-brand-subtitle {
   display: block;
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   color: var(--color-gold-warm);
-  margin-top: 0.2rem;
+  margin-top: 0.3rem;
 }
 
 .footer-tagline {
@@ -1485,12 +1523,14 @@ textarea.form-control {
     width: 82%;
     max-width: 320px;
     height: 100vh;
-    background-color: #1A0205;
-    background-image: url("assets/patterns/kolka-gold.svg");
-    background-size: 100px 100px;
+    background-color: #0E0205;
+    background-image: 
+      radial-gradient(ellipse 90% 50% at 50% 0%, rgba(212, 175, 55, 0.18) 0%, rgba(110, 14, 34, 0.22) 50%, rgba(6, 2, 5, 0.95) 90%),
+      url("assets/patterns/kolka-gold.svg");
+    background-size: 100% 300px, 100px 100px;
     border-left: 1px solid var(--color-gold-border);
     padding: 6rem 2rem 2rem 2rem;
-    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.7);
+    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.85);
     transform: translateX(100%);
     transition: transform var(--transition-smooth);
     z-index: 1000;

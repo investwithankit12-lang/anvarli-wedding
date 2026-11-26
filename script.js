@@ -511,10 +511,10 @@
         });
 
         if (res.ok) {
-          console.info('[Rishan Events] Enquiry saved to database:', enquiryData);
+          console.info('[Occasios] Enquiry saved to database:', enquiryData);
         }
       } catch (err) {
-        console.warn('[Rishan Events] Local offline submission saved.');
+        console.warn('[Occasios] Local offline submission saved.');
       }
 
       // Present inline confirmation state to the user

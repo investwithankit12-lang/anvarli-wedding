@@ -1,5 +1,5 @@
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "   PUSHING RISHAN EVENTS WEBSITE TO GITHUB" -ForegroundColor Cyan
+Write-Host "   PUSHING OCCASIOS WEBSITE TO GITHUB" -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -17,11 +17,11 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     }
 }
 
-Write-Host "1. Staging all changed files (Rishan Events rebrand, logo, +91 96470 02563, and HD varmala animation)..." -ForegroundColor Yellow
+Write-Host "1. Staging all changed files (Occasios rebrand, gold logo, luxury background)..." -ForegroundColor Yellow
 & $gitCmd add -A
 
 Write-Host "2. Committing changes..." -ForegroundColor Yellow
-& $gitCmd commit -m "Rebrand to Rishan Events, add official logo, update phone to +91 96470 02563, and enhance varmala 3D scroll resolution and clarity"
+& $gitCmd commit -m "Rebrand to Occasios with luxury golden logo, ultra-luxury obsidian & amber ambient background"
 
 Write-Host ""
 Write-Host "3. Pushing 'main' branch to https://github.com/investwithankit12-lang/anvarli-wedding.git..." -ForegroundColor Yellow
@@ -42,7 +42,7 @@ if ($LASTEXITCODE -ne 0) {
 if ($LASTEXITCODE -eq 0) {
     Write-Host ""
     Write-Host "==========================================================" -ForegroundColor Green
-    Write-Host " SUCCESS! Rishan Events website has been pushed to GitHub!" -ForegroundColor Green
+    Write-Host " SUCCESS! Occasios website has been pushed to GitHub!" -ForegroundColor Green
     Write-Host " Vercel is now deploying the updated version automatically!" -ForegroundColor Green
     Write-Host "==========================================================" -ForegroundColor Green
 } else {

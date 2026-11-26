@@ -1,5 +1,5 @@
 """
-server.py — Production HTTP Server for RISHAN EVENTS
+server.py — Production HTTP Server for OCCASIOS
 Serves the public Bengali wedding marketing website, public enquiry API,
 and the authenticated /admin control panel with SQLite persistence,
 bcrypt auth, brute-force protection, and full CRUD for Services, Gallery, & Enquiries.
@@ -17,7 +17,7 @@ import csv
 import io
 import database
 
-PORT = 8000
+PORT = int(os.environ.get("PORT", 8000))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Ensure uploads directory exists
@@ -185,7 +185,7 @@ class AnvarliRequestHandler(http.server.BaseHTTPRequestHandler):
             csv_data = output.getvalue().encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/csv; charset=utf-8")
-            self.send_header("Content-Disposition", 'attachment; filename="rishan_enquiries_export.csv"')
+            self.send_header("Content-Disposition", 'attachment; filename="occasios_enquiries_export.csv"')
             self.send_header("Content-Length", str(len(csv_data)))
             self.end_headers()
             self.wfile.write(csv_data)
@@ -510,15 +510,35 @@ class AnvarliRequestHandler(http.server.BaseHTTPRequestHandler):
         self.send_error_json("Endpoint not found", 404)
 
 def run_server():
+    global PORT
     database.init_db()
-    with socketserver.TCPServer(("", PORT), AnvarliRequestHandler) as httpd:
-        print(f"[SERVER] Rishan Events running at http://localhost:{PORT}")
-        print(f"[SERVER] Admin portal available at http://localhost:{PORT}/admin")
+    socketserver.TCPServer.allow_reuse_address = True
+    httpd = None
+    ports_to_try = [PORT] + [p for p in [8080, 8008, 5000, 3000] if p != PORT]
+    for p in ports_to_try:
         try:
-            httpd.serve_forever()
-        except KeyboardInterrupt:
-            print("\n[SERVER] Shutting down...")
-            httpd.shutdown()
+            httpd = socketserver.TCPServer(("127.0.0.1", p), AnvarliRequestHandler)
+            PORT = p
+            break
+        except OSError:
+            try:
+                httpd = socketserver.TCPServer(("", p), AnvarliRequestHandler)
+                PORT = p
+                break
+            except OSError:
+                continue
+
+    if not httpd:
+        print("[SERVER ERROR] Could not bind to any port.")
+        return
+
+    print(f"[SERVER] Occasios Event Management running at http://localhost:{PORT}")
+    print(f"[SERVER] Admin portal available at http://localhost:{PORT}/admin")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\n[SERVER] Shutting down...")
+        httpd.shutdown()
 
 if __name__ == "__main__":
     run_server()
