@@ -621,10 +621,6 @@
       });
     }
   }
-        if (nameInput) nameInput.focus();
-      });
-    }
-  }
 
   // --------------------------------------------------------------------------
   // 7. Live Data Synchronization from Server (Services & Gallery)
