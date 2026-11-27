@@ -559,7 +559,7 @@
 
       const confirmationText = document.getElementById('confirmation-text');
       if (confirmationText) {
-        confirmationText.innerHTML = `Thank you, <strong>${enquiryData.name}</strong>! Your enquiry for a <strong>${enquiryData.eventType}</strong> celebration in <strong>${enquiryData.address}</strong> has been prepared.<br><br><strong>Redirecting you to WhatsApp now...</strong>`;
+        confirmationText.innerHTML = `Thank you, <strong>${enquiryData.name}</strong>! Your enquiry for a <strong>${enquiryData.eventType}</strong> celebration in <strong>${enquiryData.address}</strong> has been received.<br><br>Opening WhatsApp to connect you directly with our lead planner... If it didn't open automatically, tap the button below:`;
       }
 
       // Add prominent WhatsApp button in confirmation card if not already created
@@ -577,6 +577,8 @@
         waRedirectBtn.style.padding = '0.9rem 1.75rem';
         waRedirectBtn.style.fontSize = '1.05rem';
         waRedirectBtn.style.fontWeight = '600';
+        waRedirectBtn.target = '_blank';
+        waRedirectBtn.rel = 'noopener noreferrer';
         waRedirectBtn.innerHTML = `
           <svg class="icon-whatsapp" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
             <path d="M12.04 2c-5.52 0-10 4.48-10 10 0 1.77.46 3.48 1.34 5L2 22l5.18-1.36c1.47.8 3.12 1.24 4.86 1.24 5.52 0 10-4.48 10-10s-4.48-10-10-10zm0 18.25c-1.54 0-3.05-.41-4.38-1.2l-.31-.19-3.25.85.87-3.17-.21-.33c-.87-1.39-1.33-3-1.33-4.66 0-4.73 3.84-8.57 8.58-8.57 4.74 0 8.58 3.84 8.58 8.57 0 4.73-3.84 8.57-8.58 8.57zm4.7-6.42c-.26-.13-1.53-.76-1.77-.85-.24-.09-.41-.13-.58.13s-.67.85-.82 1.02c-.15.18-.3.2-.56.07-.26-.13-1.09-.4-2.08-1.28-.77-.69-1.29-1.54-1.44-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.45.13-.15.17-.26.26-.43.09-.17.04-.32-.02-.45s-.58-1.4-8-.1.92-.38-.22-.38-.47 0-.72.08-.25.07-.38.22c-.13.15-.5 4.87.5 5.92 1 1.06 2.37 1.83 3.52 2.15.77.22 1.38.24 1.89.16.57-.08 1.53-.63 1.74-1.24.21-.61.21-1.13.15-1.24-.06-.11-.23-.17-.49-.3z"/>
@@ -592,8 +594,16 @@
       // Focus confirmation card for screen readers
       confirmation.focus();
 
-      // Immediately redirect to owner WhatsApp (synchronously in user gesture)
-      window.location.href = whatsappUrl;
+      // Open WhatsApp in a NEW tab/window so the website never gets closed or navigated away
+      try {
+        const waPopup = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        if (!waPopup || waPopup.closed || typeof waPopup.closed === 'undefined') {
+          // If popup is blocked by browser policy, clicking the styled button works immediately
+          console.info('[Occasios] Popup blocked; fallback button ready.');
+        }
+      } catch (err) {
+        console.warn('[Occasios] Could not open new window automatically:', err);
+      }
     });
 
     if (resetBtn) {
