@@ -275,17 +275,19 @@ button {
 }
 
 .brand-logo-img {
-  width: auto;
+  width: 50px;
   height: 50px;
-  max-width: 125px;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 8px rgba(212, 175, 55, 0.4)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.8));
-  transition: transform var(--transition-smooth), filter var(--transition-smooth);
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(212, 175, 55, 0.6);
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.35), 0 4px 10px rgba(0, 0, 0, 0.8);
+  transition: transform var(--transition-smooth), border-color var(--transition-smooth), box-shadow var(--transition-smooth);
 }
 
 .brand-link:hover .brand-logo-img {
-  transform: scale(1.05);
-  filter: drop-shadow(0 4px 14px rgba(212, 175, 55, 0.6)) drop-shadow(0 6px 18px rgba(0, 0, 0, 0.9));
+  transform: scale(1.08);
+  border-color: var(--color-gold);
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.65), 0 6px 16px rgba(0, 0, 0, 0.9);
 }
 
 .brand-monogram {
@@ -1326,11 +1328,18 @@ textarea.form-control {
 
 .footer-logo-img {
   width: auto;
-  height: 68px;
-  max-width: 155px;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 15px rgba(212, 175, 55, 0.45));
+  height: auto;
+  max-width: 260px;
+  max-height: 90px;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7), 0 0 15px rgba(212, 175, 55, 0.2);
+  object-fit: cover;
   transition: transform var(--transition-smooth);
+}
+
+.footer-logo-img:hover {
+  transform: scale(1.03);
 }
 
 .footer-brand-title {

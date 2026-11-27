@@ -21,7 +21,7 @@ Write-Host "1. Staging all changed files (Occasios rebrand, gold logo, luxury ba
 & $gitCmd add -A
 
 Write-Host "2. Committing changes..." -ForegroundColor Yellow
-& $gitCmd commit -m "Rebrand to Occasios with luxury golden logo, ultra-luxury obsidian & amber ambient background"
+& $gitCmd commit -m "Update official Occasios golden crest logo, set phone to (+91) 6297194589, and enable instant WhatsApp enquiry redirection"
 
 Write-Host ""
 Write-Host "3. Pushing 'main' branch to https://github.com/investwithankit12-lang/anvarli-wedding.git..." -ForegroundColor Yellow
