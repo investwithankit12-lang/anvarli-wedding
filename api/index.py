@@ -479,8 +479,8 @@ def validate_content_item(key, value):
         return f"'{key}' is too long (max {MAX_LEN.get(key, 2000)} characters)."
     if _re.search(r"<\s*/?\s*(script|iframe|object|embed)", v, _re.I):
         return f"'{key}' contains disallowed markup."
-    if key in URL_KEYS and v and not _re.match(r"^(https?://|/)", v, _re.I):
-        return f"'{key}' must be a full http(s) URL or a site path."
+    if key in URL_KEYS and v and not _re.match(r"^(https?://|/|data:image/)", v, _re.I):
+        return f"'{key}' must be a full http(s) URL, site path, or image data URL."
     if key == "contact.phone_number" and not _re.match(r"^\d{8,15}$", v):
         return "Phone number must be digits only with country code, e.g. 916297194589."
     if key == "contact.email" and not _re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", v):
@@ -1095,7 +1095,7 @@ class handler(BaseHTTPRequestHandler):
                 "title":    str(body.get("title", "")).strip(),
                 "category": str(body.get("category", "")).strip(),
             }
-            if not insert_data["url"].startswith(("http://", "https://", "/", "assets/")):
+            if not insert_data["url"].startswith(("http://", "https://", "/", "assets/", "data:image/")):
                 return self.err("A valid media URL is required.", 422)
             if not insert_data["title"]:
                 return self.err("Title is required.", 422)
@@ -1177,6 +1177,10 @@ class handler(BaseHTTPRequestHandler):
             mime = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png",
                     "webp": "image/webp", "svg": "image/svg+xml", "mp4": "video/mp4",
                     "webm": "video/webm", "mov": "video/quicktime"}.get(ext.lstrip("."), "application/octet-stream")
+            if mime.startswith("image/") and len(file_bytes) <= 2 * 1024 * 1024:
+                b64 = base64.b64encode(file_bytes).decode("ascii")
+                pub_url = f"data:{mime};base64,{b64}"
+                return self.send_json({"success": True, "url": pub_url, "path": "", "filename": fn})
             pub_url = upload_to_storage(file_bytes, fn, mime)
             spath = urllib.parse.unquote(pub_url.replace("/api/media/", "", 1))
             return self.send_json({"success": True, "url": pub_url, "path": spath, "filename": fn})

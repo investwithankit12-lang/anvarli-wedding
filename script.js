@@ -678,7 +678,7 @@
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const safeUrl = (u) => {
     const s = String(u || '').trim();
-    return /^(https?:\/\/|\/|assets\/|mailto:|tel:)/i.test(s) ? s : '';
+    return /^(https?:\/\/|\/|assets\/|mailto:|tel:|data:image\/(?:png|jpeg|jpg|webp|gif);base64,)/i.test(s) ? s : '';
   };
   const ytId = (u) => { const m = String(u).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/); return m ? m[1] : null; };
   const vimeoId = (u) => { const m = String(u).match(/vimeo\.com\/(?:video\/)?(\d+)/); return m ? m[1] : null; };

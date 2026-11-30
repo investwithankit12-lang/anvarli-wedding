@@ -208,7 +208,7 @@
 
         <!-- CMS promotional banner (admin-controlled; hidden until a banner image is published) -->
         <a id="cms-banner" class="reveal-on-scroll cms-banner-link" hidden>
-          <img id="cms-banner-img" alt="" loading="lazy" decoding="async" style="width:100%;height:auto;border-radius:12px;border:1px solid rgba(212,175,55,0.35);">
+          <img id="cms-banner-img" alt="" loading="lazy" decoding="async" onerror="document.getElementById('cms-banner').hidden=true;" style="width:100%;height:auto;border-radius:12px;border:1px solid rgba(212,175,55,0.35);">
         </a>
 
         <!-- Side-scrolling Gallery Video Showcase -->
