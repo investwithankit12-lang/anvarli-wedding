@@ -283,13 +283,22 @@ def init_db():
     cur.execute("SELECT COUNT(*) AS cnt FROM gallery_items")
     if cur.fetchone()["cnt"] == 0:
         seed_gallery = [
-            ("photo", "assets/gallery/mandap-decor.svg", "Traditional Mandap Styling", "Wedding"),
-            ("photo", "assets/gallery/gaye-holud.svg", "Gaye Holud Floral Pavilion", "Haldi"),
-            ("photo", "assets/gallery/sindoor-daan.svg", "Saat Paake Bandha & Sindoor Daan", "Wedding"),
-            ("photo", "assets/gallery/mehendi-night.svg", "Colour-Led Mehendi Lounge", "Mehendi"),
-            ("photo", "assets/gallery/royal-reception.svg", "Royal Reception Decor & Stage", "Reception"),
-            ("photo", "assets/gallery/anniversary-milestone.svg", "Intimate Milestone Celebration", "Anniversary"),
-            ("video", "assets/frames/garland-exchange/ezgif-frame-001.jpg", "Cinematic Garland Exchange Ceremony", "Wedding Film")
+            ("photo", "/gallery/event.jpeg", "Grand Bengali Event Showcase", "Events"),
+            ("video", "/gallery/bengali%20wedding.mp4", "Royal Bengali Wedding Highlights", "Bengali Wedding"),
+            ("video", "/gallery/saatpake%20badha%20and%20sidurdan.mp4", "Saat Paake Bandha & Sindoor Daan", "Bengali Wedding"),
+            ("video", "/gallery/gaye%20holud.mp4", "Vibrant Gaye Holud Celebration", "Gaye Holud"),
+            ("video", "/gallery/recepion.mp4", "Royal Wedding Reception Gala", "Reception"),
+            ("video", "/gallery/bengali%20wedding%202.mp4", "Bengali Wedding Grandeur II", "Bengali Wedding"),
+            ("video", "/gallery/bengali%20wedding%203.mp4", "Bengali Wedding Celebration III", "Bengali Wedding"),
+            ("video", "/gallery/sidurdan.mp4", "Sacred Sindoor Daan Moment", "Bengali Wedding"),
+            ("video", "/gallery/gaye%20holud%202.mp4", "Gaye Holud Rituals & Florals II", "Gaye Holud"),
+            ("video", "/gallery/gaye%20holud%203.mp4", "Gaye Holud Festivities III", "Gaye Holud"),
+            ("video", "/gallery/mehendi.mp4", "Colour-Led Mehendi Soiree", "Mehendi"),
+            ("video", "/gallery/mehendi%202.mp4", "Mehendi Afternoon Elegance II", "Mehendi"),
+            ("video", "/gallery/mehendi%203.mp4", "Mehendi Celebration Highlights III", "Mehendi"),
+            ("video", "/gallery/engagement.mp4", "Aashirbaad & Ring Ceremony", "Engagement"),
+            ("video", "/gallery/engagement%201.mp4", "Engagement Evening Highlights", "Engagement"),
+            ("video", "/gallery/reception%20.mp4", "Grand Reception Decor & Celebration", "Reception"),
         ]
         now = time.strftime("%Y-%m-%d %H:%M:%S")
         for g_type, url, title, cat in seed_gallery:

@@ -914,18 +914,26 @@
   }
 
   async function syncGallery() {
+    const grid = document.getElementById('gallery-grid-container');
     try {
       const data = await getJSON(IS_PREVIEW ? '/api/admin/gallery' : '/api/gallery');
       let items = (data.gallery || []).slice();
       // Featured first, then admin-defined order
       items.sort((a, b) => (b.is_featured || 0) - (a.is_featured || 0) || (a.display_order || 0) - (b.display_order || 0) || a.id - b.id);
-      const grid = document.getElementById('gallery-grid-container');
       if (grid && items.length) {
         grid.innerHTML = items.map(galleryItemHTML).join('');
         renderGalleryFilters(items, grid);
         initGalleryLightbox();
+        return;
       }
     } catch (e) {}
+    // Fallback: initialize category filters for built-in static gallery items
+    if (grid) {
+      const staticItems = Array.from(grid.querySelectorAll('.gallery-item')).map(fig => ({
+        category: fig.dataset.category || ''
+      }));
+      if (staticItems.length) renderGalleryFilters(staticItems, grid);
+    }
   }
 
   async function syncTestimonials() {
