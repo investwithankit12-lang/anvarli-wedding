@@ -1704,3 +1704,79 @@ body.has-announcement .site-header { top: var(--announcement-h, 38px); }
 }
 .gallery-filter-btn:hover, .gallery-filter-btn:focus-visible { border-color: var(--color-gold); color: var(--color-gold-light); }
 .gallery-filter-btn.active { background: var(--color-gold); color: var(--color-bg-base); border-color: var(--color-gold); }
+
+.cms-banner-link {
+  display: block;
+  margin: 0 auto 2.5rem;
+  max-width: 1200px;
+}
+
+/* Side-scrolling Gallery Video Reel */
+.video-reel-wrapper {
+  margin: 0 auto 2.75rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-gold-border) transparent;
+  padding-bottom: 0.65rem;
+}
+.video-reel-wrapper::-webkit-scrollbar { height: 6px; }
+.video-reel-wrapper::-webkit-scrollbar-thumb { background: var(--color-gold-border); border-radius: 999px; }
+.video-reel-track {
+  display: flex;
+  gap: 1.15rem;
+  width: max-content;
+}
+.video-reel-card {
+  position: relative;
+  flex: 0 0 280px;
+  aspect-ratio: 9 / 12;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--color-gold-border);
+  background: #0d0205;
+  padding: 0;
+  cursor: pointer;
+  scroll-snap-align: start;
+  text-align: left;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+@media (min-width: 768px) {
+  .video-reel-card { flex: 0 0 300px; }
+}
+.video-reel-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-gold);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 16px var(--color-gold-glow);
+}
+.video-reel-card video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.video-reel-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 2.2rem 0.9rem 0.85rem;
+  background: linear-gradient(to top, rgba(6, 2, 5, 0.92) 0%, rgba(6, 2, 5, 0.55) 60%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.video-reel-cat {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-gold-warm);
+  font-weight: 600;
+}
+.video-reel-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--color-gold-light);
+  font-weight: 600;
+  line-height: 1.25;
+}
