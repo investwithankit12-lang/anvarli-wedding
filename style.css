@@ -1661,3 +1661,46 @@ textarea.form-control {
     font-size: 1.1rem;
   }
 }
+
+/* ==========================================================================
+   CMS additions (admin-controlled; all hidden unless content is published)
+   ========================================================================== */
+.announcement-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1001;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.45rem 3rem 0.45rem 1rem;
+  background: linear-gradient(90deg, var(--color-bg-garnet), #2a0712 50%, var(--color-bg-garnet));
+  border-bottom: 1px solid var(--color-gold-border);
+  color: var(--color-gold-light);
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.announcement-bar[hidden] { display: none; }
+.announcement-bar a { color: var(--color-gold-warm); text-decoration: underline; text-underline-offset: 3px; }
+.announcement-bar .announcement-close {
+  position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%);
+  background: none; border: 0; color: var(--color-gold-light); font-size: 1.25rem; cursor: pointer; line-height: 1;
+}
+body.has-announcement .site-header { top: var(--announcement-h, 38px); }
+[hidden] { display: none !important; }
+.gallery-filter-bar {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem;
+  margin: 0 auto 2rem;
+}
+.gallery-filter-btn {
+  background: transparent; color: var(--color-text-muted);
+  border: 1px solid var(--color-gold-border); border-radius: 999px;
+  padding: 0.4rem 1.1rem; font: inherit; font-size: 0.85rem; letter-spacing: 0.04em; cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.gallery-filter-btn:hover, .gallery-filter-btn:focus-visible { border-color: var(--color-gold); color: var(--color-gold-light); }
+.gallery-filter-btn.active { background: var(--color-gold); color: var(--color-bg-base); border-color: var(--color-gold); }

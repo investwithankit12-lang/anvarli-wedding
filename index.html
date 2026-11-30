@@ -106,6 +106,8 @@
   </script>
 </head>
 <body>
+  <!-- CMS announcement bar (admin-controlled; hidden until published) -->
+  <div class="announcement-bar" id="announcement-bar" hidden role="status"></div>
   <!-- Keyboard Navigation Accessibility Skip Link -->
   <a href="#main" class="skip-link">Skip to main content</a>
 
@@ -149,7 +151,7 @@
         <div class="hero-loader" id="hero-loader" aria-live="polite">
           <div class="loader-content">
             <span class="loader-spinner" aria-hidden="true"></span>
-            <p class="loader-text">Weaving tradition into celebration...</p>
+            <p data-cms="hero.loader_text" class="loader-text">Weaving tradition into celebration...</p>
             <div class="loader-bar-track">
               <div class="loader-bar-fill" id="loader-bar-fill" style="width: 0%;"></div>
             </div>
@@ -168,8 +170,8 @@
         <!-- Overlaid text (bottom-left) -->
         <div class="hero-content container">
           <div class="hero-text-block">
-            <h1 class="hero-headline">Where Bengali tradition becomes an unforgettable celebration</h1>
-            <p class="hero-subhead">Weddings, receptions, mehendi, haldi, birthdays and corporate events — planned and styled across Kolkata and West Bengal.</p>
+            <h1 data-cms="hero.headline" class="hero-headline">Where Bengali tradition becomes an unforgettable celebration</h1>
+            <p data-cms="hero.subhead" class="hero-subhead">Weddings, receptions, mehendi, haldi, birthdays and corporate events — planned and styled across Kolkata and West Bengal.</p>
             <div class="hero-scroll-hint" id="hero-scroll-hint" aria-hidden="true">
               <span class="scroll-indicator-line"></span>
               <span class="scroll-hint-label">Scroll to continue</span>
@@ -181,14 +183,32 @@
     </section>
 
     <!-- Services Section (17 Curated Categories in Royal Bengali Palette) -->
+    <!-- CMS About Us (admin-controlled; hidden until About text is published) -->
+    <section class="services-section section-padding" id="about" aria-labelledby="about-heading" hidden>
+      <div class="container">
+        <header class="section-header">
+          <span class="section-label" data-cms="about.label">About Occasios</span>
+          <h2 class="section-title" id="about-heading" data-cms="about.title">Our Story</h2>
+          <p class="section-description" data-cms="about.text"></p>
+        </header>
+        <figure id="about-image-wrap" hidden style="margin:2rem auto 0;max-width:960px;">
+          <img id="about-image" src="" alt="Occasios team" loading="lazy" decoding="async" width="1200" height="675" style="width:100%;height:auto;border-radius:12px;">
+        </figure>
+      </div>
+    </section>
+
     <section class="services-section section-padding" id="services" aria-labelledby="services-heading">
       <div class="container">
         <header class="section-header">
-          <span class="section-label">Our Service Spectrum</span>
-          <h2 class="section-title" id="services-heading">Bespoke Event Management &amp; Styling</h2>
-          <p class="section-description">From sacred Vedic rituals to high-energy private celebrations and grand corporate productions, we curate atmospheres with royal Bengali elegance, meticulous logistics, and single-point vendor accountability.</p>
+          <span data-cms="services.label" class="section-label">Our Service Spectrum</span>
+          <h2 data-cms="services.title" class="section-title" id="services-heading">Bespoke Event Management &amp; Styling</h2>
+          <p data-cms="services.description" class="section-description">From sacred Vedic rituals to high-energy private celebrations and grand corporate productions, we curate atmospheres with royal Bengali elegance, meticulous logistics, and single-point vendor accountability.</p>
         </header>
 
+        <!-- CMS promotional banner (admin-controlled; hidden until a banner image is published) -->
+        <a id="cms-banner" class="reveal-on-scroll" hidden style="display:block;margin:0 auto 2.5rem;max-width:1200px;">
+          <img id="cms-banner-img" src="" alt="" loading="lazy" decoding="async" width="1600" height="500" style="width:100%;height:auto;border-radius:12px;border:1px solid rgba(212,175,55,0.35);">
+        </a>
         <!-- Dynamic/Static 17 Categories Grid -->
         <div class="services-grid-17" id="services-grid-container" role="list">
           
@@ -472,9 +492,9 @@
     <section class="gallery-section section-padding" id="gallery" aria-labelledby="gallery-heading">
       <div class="container">
         <header class="section-header">
-          <span class="section-label">Selected Works</span>
-          <h2 class="section-title" id="gallery-heading">Moments of Heritage &amp; Grandeur</h2>
-          <p class="section-description">A curated glimpse into signature mandaps, Gaye Holud pavilions, and grand evening receptions across Kolkata and beyond.</p>
+          <span data-cms="gallery.label" class="section-label">Selected Works</span>
+          <h2 data-cms="gallery.title" class="section-title" id="gallery-heading">Moments of Heritage &amp; Grandeur</h2>
+          <p data-cms="gallery.description" class="section-description">A curated glimpse into signature mandaps, Gaye Holud pavilions, and grand evening receptions across Kolkata and beyond.</p>
         </header>
 
         <div class="gallery-grid" id="gallery-grid-container" role="region" aria-label="Event gallery grid">
@@ -577,9 +597,9 @@
     <section class="process-section section-padding" id="process" aria-labelledby="process-heading">
       <div class="container">
         <header class="section-header">
-          <span class="section-label">How We Work</span>
-          <h2 class="section-title" id="process-heading">A Thoughtful Four-Stage Journey</h2>
-          <p class="section-description">We bring structure to emotion. Every detail is mapped well ahead of time so your family remains fully immersed in the joy of the day.</p>
+          <span data-cms="process.label" class="section-label">How We Work</span>
+          <h2 data-cms="process.title" class="section-title" id="process-heading">A Thoughtful Four-Stage Journey</h2>
+          <p data-cms="process.description" class="section-description">We bring structure to emotion. Every detail is mapped well ahead of time so your family remains fully immersed in the joy of the day.</p>
         </header>
 
         <div class="process-sequence">
@@ -589,8 +609,8 @@
               <span class="process-number">01</span>
               <div class="process-rule" aria-hidden="true"></div>
             </div>
-            <h3 class="process-title">Enquire</h3>
-            <p class="process-summary">Tell us your date, city and occasion. We begin by listening closely to your family’s traditions and expectations.</p>
+            <h3 data-cms="process.step1_title" class="process-title">Enquire</h3>
+            <p data-cms="process.step1_text" class="process-summary">Tell us your date, city and occasion. We begin by listening closely to your family’s traditions and expectations.</p>
           </div>
 
           <div class="process-step reveal-on-scroll">
@@ -598,8 +618,8 @@
               <span class="process-number">02</span>
               <div class="process-rule" aria-hidden="true"></div>
             </div>
-            <h3 class="process-title">Consult &amp; plan</h3>
-            <p class="process-summary">A styling and budget plan built around your vision, complete with moodboards, vendor shortlists, and ritual timelines.</p>
+            <h3 data-cms="process.step2_title" class="process-title">Consult &amp; plan</h3>
+            <p data-cms="process.step2_text" class="process-summary">A styling and budget plan built around your vision, complete with moodboards, vendor shortlists, and ritual timelines.</p>
           </div>
 
           <div class="process-step reveal-on-scroll">
@@ -607,8 +627,8 @@
               <span class="process-number">03</span>
               <div class="process-rule" aria-hidden="true"></div>
             </div>
-            <h3 class="process-title">Execution</h3>
-            <p class="process-summary">Our team handles setup, vendors and on-day coordination — overseeing florals, lighting, catering flow, and sound.</p>
+            <h3 data-cms="process.step3_title" class="process-title">Execution</h3>
+            <p data-cms="process.step3_text" class="process-summary">Our team handles setup, vendors and on-day coordination — overseeing florals, lighting, catering flow, and sound.</p>
           </div>
 
           <div class="process-step reveal-on-scroll">
@@ -616,8 +636,8 @@
               <span class="process-number">04</span>
               <div class="process-rule" aria-hidden="true"></div>
             </div>
-            <h3 class="process-title">Celebrate</h3>
-            <p class="process-summary">You and your guests, nothing else to worry about. Experience every sacred ritual and toast with complete peace of mind.</p>
+            <h3 data-cms="process.step4_title" class="process-title">Celebrate</h3>
+            <p data-cms="process.step4_text" class="process-summary">You and your guests, nothing else to worry about. Experience every sacred ritual and toast with complete peace of mind.</p>
           </div>
 
         </div>
@@ -625,12 +645,24 @@
     </section>
 
     <!-- Testimonials Section -->
+    <!-- CMS portfolio / projects (rendered from admin panel; hidden until a project is published) -->
+    <section class="gallery-section section-padding" id="projects" aria-labelledby="projects-heading" hidden>
+      <div class="container">
+        <header class="section-header">
+          <span class="section-label">Portfolio</span>
+          <h2 class="section-title" id="projects-heading" data-cms="projects.title">Our Recent Celebrations</h2>
+          <p class="section-description" data-cms="projects.description">Weddings and events we have had the privilege of creating.</p>
+        </header>
+        <div class="services-grid-17" id="projects-grid-container" role="list"></div>
+      </div>
+    </section>
+
     <section class="testimonials-section section-padding" id="testimonials" aria-labelledby="testimonials-heading">
       <div class="container">
         <header class="section-header">
-          <span class="section-label">Client Stories</span>
-          <h2 class="section-title" id="testimonials-heading">Reflections From Our Families</h2>
-          <p class="section-description">Authentic words from couples and hosts who trusted us with their defining moments.</p>
+          <span data-cms="testimonials.label" class="section-label">Client Stories</span>
+          <h2 data-cms="testimonials.title" class="section-title" id="testimonials-heading">Reflections From Our Families</h2>
+          <p data-cms="testimonials.description" class="section-description">Authentic words from couples and hosts who trusted us with their defining moments.</p>
         </header>
 
         <!-- 
@@ -641,7 +673,7 @@
           prior to public launch.
           ======================================================================
         -->
-        <div class="testimonials-grid">
+        <div class="testimonials-grid" id="testimonials-grid-container">
           
           <blockquote class="testimonial-card reveal-on-scroll">
             <p class="testimonial-quote">“The mandap styling was beyond our dreams — every guest commended the traditional marigold arrangements and seamless coordination during the Sindoor Khela.”</p>
@@ -676,9 +708,9 @@
       <div class="container">
         <div class="service-area-panel reveal-on-scroll">
           <header class="service-area-header">
-            <span class="section-label">Geographic Presence</span>
-            <h2 class="service-area-title" id="service-area-heading">Based in Kolkata, Serving All of West Bengal</h2>
-            <p class="service-area-lead">We operate from central Kolkata and deploy dedicated production and styling crews to venues, heritage rajbaris, and banquets across the state.</p>
+            <span data-cms="area.label" class="section-label">Geographic Presence</span>
+            <h2 data-cms="area.title" class="service-area-title" id="service-area-heading">Based in Kolkata, Serving All of West Bengal</h2>
+            <p data-cms="area.lead" class="service-area-lead">We operate from central Kolkata and deploy dedicated production and styling crews to venues, heritage rajbaris, and banquets across the state.</p>
           </header>
 
           <div class="districts-grid" id="districts-grid-container" role="list" aria-label="Key districts served in West Bengal">
@@ -692,7 +724,7 @@
             <div class="district-badge" role="listitem">Midnapore (Purba &amp; Paschim Medinipur)</div>
           </div>
 
-          <p class="service-area-note">Planning an intimate heritage wedding at a zamindar bari or a destination gala in the hills? Our logistical framework covers full transport, vendor coordination, and on-ground management throughout West Bengal.</p>
+          <p data-cms="area.note" class="service-area-note">Planning an intimate heritage wedding at a zamindar bari or a destination gala in the hills? Our logistical framework covers full transport, vendor coordination, and on-ground management throughout West Bengal.</p>
         </div>
       </div>
     </section>
@@ -705,9 +737,9 @@
           <!-- Contact Narrative & Channels -->
           <div class="contact-info-column reveal-on-scroll">
             <header class="section-header text-left">
-              <span class="section-label">Get in Touch</span>
-              <h2 class="section-title" id="contact-heading">Start Planning Your Celebration</h2>
-              <p class="section-description">Every celebration begins with an unhurried conversation. Share your preferred date, location, and vision, and our senior stylists will prepare an initial styling framework.</p>
+              <span data-cms="contact.label" class="section-label">Get in Touch</span>
+              <h2 data-cms="contact.title" class="section-title" id="contact-heading">Start Planning Your Celebration</h2>
+              <p data-cms="contact.description" class="section-description">Every celebration begins with an unhurried conversation. Share your preferred date, location, and vision, and our senior stylists will prepare an initial styling framework.</p>
             </header>
 
             <div class="direct-channels">
@@ -719,7 +751,7 @@
                   Formatted with country code 91 and digits only.
                   Pre-filled message: "Hi, I'd like to enquire about an event."
                 -->
-                <a href="https://wa.me/916297194589?text=Hi%2C%20I%27d%20like%20to%20enquire%20about%20an%20event." class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer" aria-label="Chat with Occasios on WhatsApp">
+                <a data-cms-wa="" href="https://wa.me/916297194589?text=Hi%2C%20I%27d%20like%20to%20enquire%20about%20an%20event." class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer" aria-label="Chat with Occasios on WhatsApp">
                   <svg class="icon-whatsapp" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
                     <path d="M12.04 2c-5.52 0-10 4.48-10 10 0 1.77.46 3.48 1.34 5L2 22l5.18-1.36c1.47.8 3.12 1.24 4.86 1.24 5.52 0 10-4.48 10-10s-4.48-10-10-10zm0 18.25c-1.54 0-3.05-.41-4.38-1.2l-.31-.19-3.25.85.87-3.17-.21-.33c-.87-1.39-1.33-3-1.33-4.66 0-4.73 3.84-8.57 8.58-8.57 4.74 0 8.58 3.84 8.58 8.57 0 4.73-3.84 8.57-8.58 8.57zm4.7-6.42c-.26-.13-1.53-.76-1.77-.85-.24-.09-.41-.13-.58.13s-.67.85-.82 1.02c-.15.18-.3.2-.56.07-.26-.13-1.09-.4-2.08-1.28-.77-.69-1.29-1.54-1.44-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.45.13-.15.17-.26.26-.43.09-.17.04-.32-.02-.45s-.58-1.4-8-.1.92-.38-.22-.38-.47 0-.72.08-.25.07-.38.22c-.13.15-.5 4.87.5 5.92 1 1.06 2.37 1.83 3.52 2.15.77.22 1.38.24 1.89.16.57-.08 1.53-.63 1.74-1.24.21-.61.21-1.13.15-1.24-.06-.11-.23-.17-.49-.3z"/>
                   </svg>
@@ -730,23 +762,23 @@
               <!-- Phone Contact -->
               <div class="channel-item">
                 <span class="channel-label">Direct Phone</span>
-                <a href="tel:+916297194589" class="channel-value">(+91) 6297194589</a>
+                <a data-cms-tel="" data-cms="contact.phone_display" href="tel:+916297194589" class="channel-value">(+91) 6297194589</a>
               </div>
 
               <!-- Email Contact -->
               <div class="channel-item">
                 <span class="channel-label">Email Enquiries</span>
-                <a href="mailto:info@occasios.in" class="channel-value">info@occasios.in</a>
+                <a data-cms-mail="" data-cms="contact.email" href="mailto:info@occasios.in" class="channel-value">info@occasios.in</a>
               </div>
 
               <!-- Social Channels -->
               <div class="channel-item">
                 <span class="channel-label">Follow Us</span>
                 <p style="margin: 0.35rem 0 0 0; font-size: 0.95rem; display: flex; gap: 1rem; flex-wrap: wrap;">
-                  <a href="https://www.instagram.com/occasios.in?lqvp=MWMwN3NkcjF6ZWx1OQ==" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-warm); text-decoration: none; font-weight: 500;">
+                  <a data-cms-href="social.instagram" href="https://www.instagram.com/occasios.in?lqvp=MWMwN3NkcjF6ZWx1OQ==" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-warm); text-decoration: none; font-weight: 500;">
                     <i class="fab fa-instagram" style="margin-right: 4px;"></i>Instagram
                   </a>
-                  <a href="https://www.facebook.com/share/1FkShpUn9b/" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-warm); text-decoration: none; font-weight: 500;">
+                  <a data-cms-href="social.facebook" href="https://www.facebook.com/share/1FkShpUn9b/" target="_blank" rel="noopener noreferrer" style="color: var(--color-gold-warm); text-decoration: none; font-weight: 500;">
                     <i class="fab fa-facebook" style="margin-right: 4px;"></i>Facebook
                   </a>
                 </p>
@@ -755,7 +787,7 @@
               <!-- Location Details -->
               <div class="channel-item">
                 <span class="channel-label">Base Studio</span>
-                <p class="channel-address">South Kolkata Studio, Ballygunge Circular Road, Kolkata 700019, West Bengal</p>
+                <p data-cms="contact.address" class="channel-address">South Kolkata Studio, Ballygunge Circular Road, Kolkata 700019, West Bengal</p>
               </div>
 
             </div>
@@ -830,7 +862,7 @@
               <div class="form-confirmation" id="form-confirmation" hidden>
                 <div class="confirmation-icon" aria-hidden="true">&#10003;</div>
                 <h3 class="confirmation-title">Thank You for Inquiring</h3>
-                <p class="confirmation-message" id="confirmation-text">We have received your enquiry. Our lead event stylist will connect with you via phone or WhatsApp within 24 hours to begin planning.</p>
+                <p data-cms="contact.confirmation_text" class="confirmation-message" id="confirmation-text">We have received your enquiry. Our lead event stylist will connect with you via phone or WhatsApp within 24 hours to begin planning.</p>
                 <button type="button" class="btn btn-secondary" id="reset-form-btn">Send Another Enquiry</button>
               </div>
 
@@ -850,8 +882,8 @@
           <div class="footer-brand-header">
             <img src="assets/images/occasios-logo.jpg" alt="Occasios Event Management Kolkata" class="footer-logo-img" width="220" height="77">
           </div>
-          <p class="footer-tagline">Plan &bull; Celebrate &bull; Cherish &mdash; Where Bengali tradition becomes an unforgettable celebration.</p>
-          <p class="footer-location-line">Based in Kolkata • Serving all 23 districts across West Bengal</p>
+          <p data-cms="footer.tagline" class="footer-tagline">Plan &bull; Celebrate &bull; Cherish &mdash; Where Bengali tradition becomes an unforgettable celebration.</p>
+          <p data-cms="footer.location_line" class="footer-location-line">Based in Kolkata • Serving all 23 districts across West Bengal</p>
         </div>
 
         <div class="footer-nav-col">
@@ -872,16 +904,16 @@
             Configurable handles for Occasios
           -->
           <ul class="footer-links">
-            <li><a href="https://www.instagram.com/occasios.in?lqvp=MWMwN3NkcjF6ZWx1OQ==" target="_blank" rel="noopener noreferrer">Instagram (@occasios.in)</a></li>
-            <li><a href="https://www.facebook.com/share/1FkShpUn9b/" target="_blank" rel="noopener noreferrer">Facebook (Occasios Kolkata)</a></li>
-            <li><a href="https://wa.me/916297194589" target="_blank" rel="noopener noreferrer">WhatsApp Direct ((+91) 6297194589)</a></li>
+            <li><a data-cms-href="social.instagram" href="https://www.instagram.com/occasios.in?lqvp=MWMwN3NkcjF6ZWx1OQ==" target="_blank" rel="noopener noreferrer">Instagram (@occasios.in)</a></li>
+            <li><a data-cms-href="social.facebook" href="https://www.facebook.com/share/1FkShpUn9b/" target="_blank" rel="noopener noreferrer">Facebook (Occasios Kolkata)</a></li>
+            <li><a data-cms-wa-plain="" href="https://wa.me/916297194589" target="_blank" rel="noopener noreferrer">WhatsApp Direct ((+91) 6297194589)</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
         <p class="copyright-line">&copy; 2026 Occasios. All rights reserved.</p>
-        <p class="footer-sub-credit">Royally designed for timeless Bengali heritage and modern luxury.</p>
+        <p data-cms="footer.sub_credit" class="footer-sub-credit">Royally designed for timeless Bengali heritage and modern luxury.</p>
       </div>
     </div>
   </footer>

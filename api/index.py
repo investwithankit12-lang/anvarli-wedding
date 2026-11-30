@@ -134,16 +134,95 @@ def upload_to_storage(file_bytes: bytes, filename: str, content_type: str) -> st
 # Content management helpers
 # ---------------------------------------------------------------------------
 def get_site_content(section=None):
-    """Fetch site content from the site_content table."""
+    """Fetch PUBLISHED site content (never exposes draft_value)."""
     sb = get_supabase()
     try:
-        q = sb.table("site_content").select("*")
+        q = sb.table("site_content").select("section, content_key, content_value, updated_at")
         if section:
             q = q.eq("section", section)
         q = q.eq("status", "published")
         return q.execute().data
     except Exception:
         return []
+
+# ---------------------------------------------------------------------------
+# CMS: validation + generic admin CRUD helpers
+# ---------------------------------------------------------------------------
+import re as _re
+
+def _now_iso():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+URL_KEYS = {"social.instagram", "social.facebook", "announcement.link", "banner.image"}
+REQUIRED_KEYS = {"hero.headline", "hero.subhead", "seo.title", "seo.description",
+                 "contact.phone_number", "contact.phone_display", "contact.email"}
+MAX_LEN = {"seo.title": 120, "seo.description": 320, "seo.keywords": 600, "hero.headline": 220}
+
+def validate_content_item(key, value):
+    """Return an error string or None."""
+    v = (value or "").strip()
+    if key in REQUIRED_KEYS and not v:
+        return f"'{key}' cannot be empty."
+    if len(v) > MAX_LEN.get(key, 2000):
+        return f"'{key}' is too long (max {MAX_LEN.get(key, 2000)} characters)."
+    if _re.search(r"<\s*/?\s*(script|iframe|object|embed)", v, _re.I):
+        return f"'{key}' contains disallowed markup."
+    if key in URL_KEYS and v and not _re.match(r"^(https?://|/)", v, _re.I):
+        return f"'{key}' must be a full http(s) URL or a site path."
+    if key == "contact.phone_number" and not _re.match(r"^\d{8,15}$", v):
+        return "Phone number must be digits only with country code, e.g. 916297194589."
+    if key == "contact.email" and not _re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", v):
+        return "Enter a valid email address."
+    if key == "announcement.enabled" and v not in ("true", "false"):
+        return "announcement.enabled must be true or false."
+    return None
+
+# table -> (allowed writable fields, required fields, field types)
+CRUD = {
+    "projects": {
+        "fields": ["title", "event_type", "location", "description", "image", "event_date", "status", "display_order"],
+        "required": ["title"],
+    },
+    "gallery-categories": {
+        "table": "gallery_categories",
+        "fields": ["name", "description", "status", "display_order"],
+        "required": ["name"],
+    },
+}
+VALID_STATUS = ("published", "draft")
+
+def clean_row(spec, body, partial=False):
+    out, fields = {}, spec["fields"]
+    for f in fields:
+        if f in body:
+            val = body[f]
+            if f == "display_order":
+                try:
+                    val = int(val)
+                except Exception:
+                    raise ValueError("display_order must be a number.")
+            else:
+                val = str(val if val is not None else "").strip()
+            if f == "status" and val not in VALID_STATUS:
+                raise ValueError("status must be 'published' or 'draft'.")
+            out[f] = val
+    if not partial:
+        for f in spec["required"]:
+            if not out.get(f):
+                raise ValueError(f"'{f}' is required.")
+    return out
+
+def log_publish(sb, entity, action, detail="", actor=""):
+    try:
+        sb.table("publish_log").insert(
+            {"entity": entity, "action": action, "detail": detail[:500], "actor": actor}).execute()
+    except Exception:
+        pass
+
+SAFE_UPLOAD_EXT = {
+    ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",
+    ".gif": "image/gif", ".mp4": "video/mp4", ".webm": "video/webm", ".mov": "video/quicktime",
+}
 
 def get_testimonials(published_only=True):
     """Fetch testimonials."""
@@ -152,7 +231,7 @@ def get_testimonials(published_only=True):
         q = sb.table("testimonials").select("*")
         if published_only:
             q = q.eq("status", "published")
-        return q.order("display_order").execute().data
+        return q.order("display_order").order("id").execute().data
     except Exception:
         return []
 
@@ -192,14 +271,20 @@ class handler(BaseHTTPRequestHandler):
         except Exception:
             return None
 
-    def send_json(self, data, status=200, cookie=None):
+    def send_json(self, data, status=200, cookie=None, public_cache=False):
         body = json.dumps(data).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        # Same-origin only: no wildcard CORS (admin API uses cookie auth).
+        self.send_header("X-Content-Type-Options", "nosniff")
+        if public_cache and status == 200:
+            # Published content: edge-cached for 15s, then served stale while
+            # revalidating in the background => admin changes appear on the
+            # live site within seconds, with no Git commit or redeploy.
+            self.send_header("Cache-Control", "public, max-age=0, s-maxage=15, stale-while-revalidate=60")
+        else:
+            self.send_header("Cache-Control", "no-store")
         if cookie:
             self.send_header("Set-Cookie", cookie)
         self.end_headers()
@@ -211,10 +296,188 @@ class handler(BaseHTTPRequestHandler):
     # ---- OPTIONS (CORS pre-flight) -----------------------------------------
     def do_OPTIONS(self):
         self.send_response(204)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.end_headers()
+
+    # ---- CMS admin routes (content, projects, categories, uploads, stats) ---
+    def _cms(self, method, path, qs=None):
+        """Handle CMS admin routes. Returns True when the request was handled."""
+        if not path.startswith("/api/admin/"):
+            return False
+        route = path[len("/api/admin/"):].strip("/").split("/")
+        head = route[0]
+        sb = get_supabase()
+        known = (
+            (method == "GET" and path in ("/api/admin/stats", "/api/admin/content")) or
+            (method == "POST" and path in ("/api/admin/content/save", "/api/admin/sign-upload")) or
+            (method == "PUT" and path in ("/api/admin/gallery/reorder", "/api/admin/services/reorder")) or
+            head in CRUD
+        )
+        if not known:
+            return False
+        user = self.require_auth()
+        if not user:
+            self.err("Unauthorized", 401)
+            return True
+
+        # ---- Dashboard stats ----
+        if method == "GET" and path == "/api/admin/stats":
+            def rows(t, cols="id,status"):
+                try:
+                    return sb.table(t).select(cols).execute().data
+                except Exception:
+                    return []
+            gal, prj, svc = rows("gallery_items"), rows("projects"), rows("services")
+            tst, loc, enq = rows("testimonials"), rows("locations", "id"), rows("enquiries", "id")
+            cnt = lambda r, s: len([x for x in r if x.get("status", "published") == s])
+            cont = rows("site_content", "id,status,draft_value")
+            content_drafts = len([c for c in cont if c.get("draft_value") is not None or c.get("status") != "published"])
+            recent = []
+            for t, label, titlef in (("gallery_items", "Gallery", "title"), ("projects", "Project", "title"),
+                                     ("services", "Service", "title"), ("testimonials", "Testimonial", "client_name"),
+                                     ("site_content", "Site content", "content_key")):
+                try:
+                    for r in sb.table(t).select(f"id,{titlef},status,updated_at").order("updated_at", desc=True).limit(5).execute().data:
+                        recent.append({"type": label, "title": r.get(titlef), "status": r.get("status"), "updated_at": r.get("updated_at")})
+                except Exception:
+                    pass
+            recent.sort(key=lambda r: r.get("updated_at") or "", reverse=True)
+            last_pub = None
+            try:
+                lp = sb.table("publish_log").select("created_at,entity,action").eq("action", "publish").order("id", desc=True).limit(1).execute().data
+                last_pub = lp[0] if lp else None
+            except Exception:
+                pass
+            self.send_json({"success": True, "stats": {
+                "services": len(svc), "gallery": len(gal), "gallery_published": cnt(gal, "published"),
+                "gallery_draft": cnt(gal, "draft"), "projects_total": len(prj), "projects_published": cnt(prj, "published"),
+                "testimonials": len(tst), "testimonials_published": cnt(tst, "published"),
+                "locations": len(loc), "enquiries": len(enq),
+                "drafts": cnt(gal, "draft") + cnt(prj, "draft") + cnt(svc, "draft") + cnt(tst, "draft") + content_drafts,
+                "recent": recent[:8], "last_published": last_pub}})
+            return True
+
+        # ---- Site content: list (incl. drafts) ----
+        if method == "GET" and path == "/api/admin/content":
+            data = sb.table("site_content").select("*").order("section").order("content_key").execute().data
+            self.send_json({"success": True, "content": data})
+            return True
+
+        # ---- Site content: save draft / publish / unpublish ----
+        if method == "POST" and path == "/api/admin/content/save":
+            body = self.read_json()
+            if not body or not isinstance(body.get("items"), list) or not body["items"]:
+                self.err("No content items supplied.")
+                return True
+            action = body.get("action", "draft")
+            if action not in ("draft", "publish", "unpublish"):
+                self.err("action must be draft, publish or unpublish.")
+                return True
+            errors = []
+            for it in body["items"]:
+                key = str(it.get("key", "")).strip()
+                if "." not in key:
+                    errors.append(f"Invalid key '{key}'.")
+                    continue
+                if action != "unpublish":
+                    e = validate_content_item(key, str(it.get("value", "")))
+                    if e:
+                        errors.append(e)
+            if errors:
+                self.send_json({"success": False, "error": "Validation failed.", "errors": errors}, 422)
+                return True
+            now = _now_iso()
+            for it in body["items"]:
+                key = str(it["key"]).strip()
+                sec, ck = key.split(".", 1)
+                val = str(it.get("value", "")).strip()
+                ex = sb.table("site_content").select("id").eq("section", sec).eq("content_key", ck).execute().data
+                if action == "draft":
+                    upd = {"draft_value": val, "updated_at": now}
+                elif action == "publish":
+                    upd = {"content_value": val, "draft_value": None, "status": "published",
+                           "published_at": now, "updated_at": now}
+                else:
+                    upd = {"status": "draft", "updated_at": now}
+                if ex:
+                    sb.table("site_content").update(upd).eq("id", ex[0]["id"]).execute()
+                else:
+                    base = {"section": sec, "content_key": ck, "content_value": "" if action == "draft" else val,
+                            "status": "draft" if action in ("draft", "unpublish") else "published"}
+                    base.update(upd)
+                    sb.table("site_content").insert(base).execute()
+            log_publish(sb, "site_content", action, ", ".join(str(i["key"]) for i in body["items"]), user)
+            self.send_json({"success": True, "action": action, "count": len(body["items"]), "updated_at": now,
+                            "message": {"draft": "Draft saved.", "publish": "Published - live on occasios.in within ~15 seconds.",
+                                        "unpublish": "Unpublished - site falls back to default text."}[action]})
+            return True
+
+        # ---- Signed direct-to-storage upload URL (bypasses 4.5MB function limit) ----
+        if method == "POST" and path == "/api/admin/sign-upload":
+            body = self.read_json() or {}
+            fn = os.path.basename(str(body.get("filename", "")))
+            ext = os.path.splitext(fn)[1].lower()
+            if ext not in SAFE_UPLOAD_EXT:
+                self.err("Unsupported file type. Allowed: JPG, PNG, WEBP, GIF, MP4, WEBM, MOV.")
+                return True
+            stem = _re.sub(r"[^A-Za-z0-9_-]+", "-", os.path.splitext(fn)[0])[:40] or "file"
+            kind = "videos" if SAFE_UPLOAD_EXT[ext].startswith("video") else "images"
+            spath = f"{kind}/{int(time.time())}_{uuid.uuid4().hex[:8]}_{stem}{ext}"
+            res = sb.storage.from_(BUCKET).create_signed_upload_url(spath)
+            signed = res.get("signed_url") or res.get("signedUrl") or res.get("signedURL")
+            self.send_json({"success": True, "path": spath, "signed_url": signed, "token": res.get("token"),
+                            "public_url": sb.storage.from_(BUCKET).get_public_url(spath),
+                            "content_type": SAFE_UPLOAD_EXT[ext]})
+            return True
+
+        # ---- Reorder (gallery / services): body {"ids":[3,1,2]} ----
+        if method == "PUT" and path in ("/api/admin/gallery/reorder", "/api/admin/services/reorder"):
+            body = self.read_json() or {}
+            ids = body.get("ids")
+            if not isinstance(ids, list) or not all(isinstance(i, int) for i in ids):
+                self.err("ids must be a list of integers.")
+                return True
+            table = "gallery_items" if "gallery" in path else "services"
+            for pos, i in enumerate(ids):
+                sb.table(table).update({"display_order": pos}).eq("id", i).execute()
+            log_publish(sb, table, "reorder", f"{len(ids)} items", user)
+            self.send_json({"success": True, "message": "Order saved."})
+            return True
+
+        # ---- Generic CRUD: projects, gallery-categories ----
+        spec = CRUD[head]
+        table = spec.get("table", head)
+        rid = None
+        if len(route) > 1:
+            try:
+                rid = int(route[1])
+            except ValueError:
+                self.err("Invalid id.")
+                return True
+        try:
+            if method == "GET":
+                data = sb.table(table).select("*").order("display_order").order("id").execute().data
+                self.send_json({"success": True, "items": data})
+            elif method == "POST":
+                row = clean_row(spec, self.read_json() or {})
+                res = sb.table(table).insert(row).execute()
+                log_publish(sb, table, "create", row.get("title") or row.get("name", ""), user)
+                self.send_json({"success": True, "id": res.data[0]["id"] if res.data else None})
+            elif method == "PUT" and rid:
+                row = clean_row(spec, self.read_json() or {}, partial=True)
+                row["updated_at"] = _now_iso()
+                sb.table(table).update(row).eq("id", rid).execute()
+                if row.get("status") == "published":
+                    log_publish(sb, table, "publish", f"id {rid}", user)
+                self.send_json({"success": True, "message": "Saved.", "updated_at": row["updated_at"]})
+            elif method == "DELETE" and rid:
+                sb.table(table).delete().eq("id", rid).execute()
+                log_publish(sb, table, "delete", f"id {rid}", user)
+                self.send_json({"success": True, "message": "Deleted."})
+            else:
+                self.err("Not found", 404)
+        except ValueError as ve:
+            self.err(str(ve), 422)
+        return True
 
     # ---- GET ---------------------------------------------------------------
     def do_GET(self):
@@ -222,40 +485,45 @@ class handler(BaseHTTPRequestHandler):
             self._handle_get()
         except Exception as e:
             traceback.print_exc()
-            self.err(f"Internal server error: {str(e)}", 500)
+            self.err("Internal server error. Please try again.", 500)
 
     def _handle_get(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         qs = urllib.parse.parse_qs(parsed.query)
+        if self._cms("GET", path, qs):
+            return
         sb = get_supabase()
 
-        # Public: services list
+        # Public: services list (published only)
         if path == "/api/services":
-            rows = sb.table("services").select("*").order("id").execute().data
-            self.send_json({"success": True, "services": rows})
+            try:
+                rows = sb.table("services").select("*").eq("status", "published") \
+                         .order("display_order").order("id").execute().data
+            except Exception:
+                rows = sb.table("services").select("*").order("id").execute().data
+            self.send_json({"success": True, "services": rows}, public_cache=True)
             return
 
-        # Public: gallery list (only published items)
+        # Public: gallery list (published items only; featured first within order)
         if path == "/api/gallery":
-            try:
-                rows = sb.table("gallery_items").select("*").order("display_order", desc=False).order("id").execute().data
-            except Exception:
-                rows = sb.table("gallery_items").select("*").order("id").execute().data
-            # Filter to only published items (if status column exists)
-            published = []
-            for r in rows:
-                status = r.get("status", "published")
-                if status == "published":
-                    published.append(r)
-            self.send_json({"success": True, "gallery": published if published else rows})
+            rows = sb.table("gallery_items").select("*").eq("status", "published") \
+                     .order("display_order").order("id").execute().data
+            self.send_json({"success": True, "gallery": rows}, public_cache=True)
+            return
+
+        # Public: gallery categories
+        if path == "/api/gallery-categories":
+            rows = sb.table("gallery_categories").select("*").eq("status", "published") \
+                     .order("display_order").order("id").execute().data
+            self.send_json({"success": True, "categories": rows}, public_cache=True)
             return
 
         # Public: locations list
         if path == "/api/locations":
             try:
                 rows = sb.table("locations").select("*").eq("is_active", 1).order("display_order").execute().data
-                self.send_json({"success": True, "locations": rows})
+                self.send_json({"success": True, "locations": rows}, public_cache=True)
             except Exception:
                 self.send_json({"success": True, "locations": []})
             return
@@ -263,14 +531,22 @@ class handler(BaseHTTPRequestHandler):
         # Public: testimonials
         if path == "/api/testimonials":
             rows = get_testimonials(published_only=True)
-            self.send_json({"success": True, "testimonials": rows})
+            self.send_json({"success": True, "testimonials": rows}, public_cache=True)
             return
 
-        # Public: site content
+        # Public: projects / portfolio
+        if path == "/api/projects":
+            rows = sb.table("projects").select("*").eq("status", "published") \
+                     .order("display_order").order("id").execute().data
+            self.send_json({"success": True, "projects": rows}, public_cache=True)
+            return
+
+        # Public: site content (published values only, as a flat map "section.key" -> value)
         if path == "/api/content":
             section = qs.get("section", [None])[0]
             rows = get_site_content(section=section)
-            self.send_json({"success": True, "content": rows})
+            cmap = {f'{r["section"]}.{r["content_key"]}': r["content_value"] for r in rows}
+            self.send_json({"success": True, "content": rows, "map": cmap}, public_cache=True)
             return
 
         # Admin: check session
@@ -279,28 +555,6 @@ class handler(BaseHTTPRequestHandler):
             if not username:
                 return self.err("Unauthorized", 401)
             self.send_json({"success": True, "username": username})
-            return
-
-        # Admin: dashboard stats
-        if path == "/api/admin/stats":
-            if not self.require_auth():
-                return self.err("Unauthorized", 401)
-            try:
-                svc_count = len(sb.table("services").select("id").execute().data)
-                gal_count = len(sb.table("gallery_items").select("id").execute().data)
-                enq_count = len(sb.table("enquiries").select("id").execute().data)
-                loc_count = len(sb.table("locations").select("id").execute().data)
-                self.send_json({
-                    "success": True,
-                    "stats": {
-                        "services": svc_count,
-                        "gallery": gal_count,
-                        "enquiries": enq_count,
-                        "locations": loc_count,
-                    }
-                })
-            except Exception:
-                self.send_json({"success": True, "stats": {}})
             return
 
         # Admin: list services
@@ -379,14 +633,6 @@ class handler(BaseHTTPRequestHandler):
             self.send_json({"success": True, "testimonials": rows})
             return
 
-        # Admin: list site content
-        if path == "/api/admin/content":
-            if not self.require_auth():
-                return self.err("Unauthorized", 401)
-            rows = sb.table("site_content").select("*").order("section").execute().data
-            self.send_json({"success": True, "content": rows})
-            return
-
         # Health check endpoint
         if path == "/api/health":
             self.send_json({"success": True, "status": "ok", "timestamp": time.time()})
@@ -400,11 +646,13 @@ class handler(BaseHTTPRequestHandler):
             self._handle_post()
         except Exception as e:
             traceback.print_exc()
-            self.err(f"Internal server error: {str(e)}", 500)
+            self.err("Internal server error. Please try again.", 500)
 
     def _handle_post(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+        if self._cms("POST", path):
+            return
         sb = get_supabase()
 
         # Admin login
@@ -420,7 +668,7 @@ class handler(BaseHTTPRequestHandler):
             if error:
                 status = 429 if "Locked" in error else 401
                 return self.send_json({"success": False, "error": error}, status)
-            cookie = f"session_token={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800"
+            cookie = f"session_token={token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800"
             return self.send_json({"success": True, "token": token}, cookie=cookie)
 
         # Admin logout
@@ -461,8 +709,12 @@ class handler(BaseHTTPRequestHandler):
                 "title":       str(body.get("title", "")).strip(),
                 "description": str(body.get("description", "")).strip(),
                 "image":       str(body.get("image", "")).strip(),
-                "needs_image": 1 if body.get("needs_image") else 0
+                "needs_image": 1 if body.get("needs_image") else 0,
+                "status":      "draft" if body.get("status") == "draft" else "published",
+                "display_order": int(body.get("display_order", 999) or 999),
             }).execute()
+            log_publish(sb, "services", "publish" if body.get("status") != "draft" else "create",
+                        str(body.get("title", "")), self.require_auth() or "")
             new_id = row.data[0]["id"] if row.data else None
             return self.send_json({"success": True, "id": new_id, "message": "Service added."})
 
@@ -507,6 +759,14 @@ class handler(BaseHTTPRequestHandler):
                 "title":    str(body.get("title", "")).strip(),
                 "category": str(body.get("category", "")).strip(),
             }
+            if not insert_data["url"].startswith(("http://", "https://", "/", "assets/")):
+                return self.err("A valid media URL is required.", 422)
+            if not insert_data["title"]:
+                return self.err("Title is required.", 422)
+            if body.get("storage_path"):
+                insert_data["storage_path"] = str(body["storage_path"]).strip()
+            if body.get("status") not in (None, *VALID_STATUS):
+                return self.err("Invalid status.", 422)
             # Optional fields
             if "description" in body:
                 insert_data["description"] = str(body["description"]).strip()
@@ -518,6 +778,8 @@ class handler(BaseHTTPRequestHandler):
                 insert_data["display_order"] = int(body["display_order"])
             row = sb.table("gallery_items").insert(insert_data).execute()
             new_id = row.data[0]["id"] if row.data else None
+            if insert_data.get("status", "published") == "published":
+                log_publish(sb, "gallery_items", "publish", insert_data["title"], self.require_auth() or "")
             return self.send_json({"success": True, "id": new_id, "message": "Gallery item added."})
 
         # Admin: upload gallery file
@@ -589,6 +851,10 @@ class handler(BaseHTTPRequestHandler):
             body = self.read_json()
             if not body:
                 return self.err("Invalid body.")
+            if not str(body.get("client_name", "")).strip() or not str(body.get("review_text", "")).strip():
+                return self.err("Client name and review text are required.", 422)
+            if str(body.get("status", "published")) not in VALID_STATUS:
+                return self.err("Invalid status.", 422)
             try:
                 row = sb.table("testimonials").insert({
                     "client_name": str(body.get("client_name", "")).strip(),
@@ -603,40 +869,6 @@ class handler(BaseHTTPRequestHandler):
             except Exception as e:
                 return self.err(f"Failed: {str(e)}", 500)
 
-        # Admin: add/update site content
-        if path == "/api/admin/content":
-            if not self.require_auth():
-                return self.err("Unauthorized", 401)
-            body = self.read_json()
-            if not body:
-                return self.err("Invalid body.")
-            try:
-                section = str(body.get("section", "")).strip()
-                content_key = str(body.get("content_key", "")).strip()
-                content_value = str(body.get("content_value", "")).strip()
-                status = str(body.get("status", "published")).strip()
-
-                # Upsert: check if section+key combo exists
-                existing = sb.table("site_content").select("id") \
-                    .eq("section", section).eq("content_key", content_key).execute()
-                if existing.data:
-                    sb.table("site_content").update({
-                        "content_value": content_value,
-                        "status": status,
-                        "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-                    }).eq("id", existing.data[0]["id"]).execute()
-                    return self.send_json({"success": True, "message": "Content updated."})
-                else:
-                    row = sb.table("site_content").insert({
-                        "section": section,
-                        "content_key": content_key,
-                        "content_value": content_value,
-                        "status": status
-                    }).execute()
-                    return self.send_json({"success": True, "message": "Content added."})
-            except Exception as e:
-                return self.err(f"Failed: {str(e)}", 500)
-
         self.err("Not found", 404)
 
     # ---- PUT ---------------------------------------------------------------
@@ -645,12 +877,15 @@ class handler(BaseHTTPRequestHandler):
             self._handle_put()
         except Exception as e:
             traceback.print_exc()
-            self.err(f"Internal server error: {str(e)}", 500)
+            self.err("Internal server error. Please try again.", 500)
 
     def _handle_put(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
-        if not self.require_auth():
+        if self._cms("PUT", path):
+            return
+        user = self.require_auth()
+        if not user:
             return self.err("Unauthorized", 401)
         sb = get_supabase()
 
@@ -660,11 +895,20 @@ class handler(BaseHTTPRequestHandler):
             body = self.read_json()
             if not body:
                 return self.err("Invalid body.")
-            update = {
-                "category":    str(body.get("category", "")).strip(),
-                "title":       str(body.get("title", "")).strip(),
-                "description": str(body.get("description", "")).strip(),
-            }
+            update = {"updated_at": _now_iso()}
+            for f in ("category", "title", "description"):
+                if f in body:
+                    update[f] = str(body[f]).strip()
+                    if not update[f]:
+                        return self.err(f"'{f}' cannot be empty.", 422)
+            if "status" in body:
+                if body["status"] not in VALID_STATUS:
+                    return self.err("Invalid status.", 422)
+                update["status"] = body["status"]
+                if body["status"] == "published":
+                    log_publish(sb, "services", "publish", f"id {svc_id}", user)
+            if "display_order" in body:
+                update["display_order"] = int(body["display_order"])
             if "image" in body:
                 update["image"] = str(body["image"]).strip()
             if "needs_image" in body:
@@ -678,15 +922,20 @@ class handler(BaseHTTPRequestHandler):
             body = self.read_json()
             if not body:
                 return self.err("Invalid body.")
-            g_type = str(body.get("type", "photo"))
-            if g_type not in ("photo", "video"):
-                return self.err("type must be 'photo' or 'video'.")
-            update_data = {
-                "type":     g_type,
-                "url":      str(body.get("url", "")).strip(),
-                "title":    str(body.get("title", "")).strip(),
-                "category": str(body.get("category", "")).strip()
-            }
+            update_data = {"updated_at": _now_iso()}
+            if "type" in body:
+                if body["type"] not in ("photo", "video"):
+                    return self.err("type must be 'photo' or 'video'.")
+                update_data["type"] = body["type"]
+            for f in ("url", "title", "category"):
+                if f in body:
+                    update_data[f] = str(body[f]).strip()
+            if "url" in update_data and not update_data["url"]:
+                return self.err("Media URL cannot be empty.", 422)
+            if "title" in update_data and not update_data["title"]:
+                return self.err("Title cannot be empty.", 422)
+            if "status" in body and body["status"] not in VALID_STATUS:
+                return self.err("Invalid status.", 422)
             # Optional fields
             if "description" in body:
                 update_data["description"] = str(body["description"]).strip()
@@ -697,6 +946,8 @@ class handler(BaseHTTPRequestHandler):
             if "display_order" in body:
                 update_data["display_order"] = int(body["display_order"])
             sb.table("gallery_items").update(update_data).eq("id", item_id).execute()
+            if update_data.get("status") == "published":
+                log_publish(sb, "gallery_items", "publish", f"id {item_id}", user)
             return self.send_json({"success": True, "message": "Gallery item updated."})
 
         # Update enquiry status
@@ -730,7 +981,9 @@ class handler(BaseHTTPRequestHandler):
             if not body:
                 return self.err("Invalid body.")
             try:
-                update = {}
+                update = {"updated_at": _now_iso()}
+                if "status" in body and body["status"] not in VALID_STATUS:
+                    return self.err("Invalid status.", 422)
                 for field in ["client_name", "event_type", "review_text", "status"]:
                     if field in body:
                         update[field] = str(body[field]).strip()
@@ -739,6 +992,7 @@ class handler(BaseHTTPRequestHandler):
                 if "display_order" in body:
                     update["display_order"] = int(body["display_order"])
                 sb.table("testimonials").update(update).eq("id", tid).execute()
+                log_publish(sb, "testimonials", "publish" if update.get("status") == "published" else "update", f"id {tid}", user)
                 return self.send_json({"success": True, "message": "Testimonial updated."})
             except Exception as e:
                 return self.err(f"Failed: {str(e)}", 500)
@@ -751,11 +1005,14 @@ class handler(BaseHTTPRequestHandler):
             self._handle_delete()
         except Exception as e:
             traceback.print_exc()
-            self.err(f"Internal server error: {str(e)}", 500)
+            self.err("Internal server error. Please try again.", 500)
 
     def _handle_delete(self):
         path = urllib.parse.urlparse(self.path).path
-        if not self.require_auth():
+        if self._cms("DELETE", path):
+            return
+        user = self.require_auth()
+        if not user:
             return self.err("Unauthorized", 401)
         sb = get_supabase()
 
@@ -768,8 +1025,10 @@ class handler(BaseHTTPRequestHandler):
             item_id = int(path.strip("/").split("/")[3])
             # Also try to delete the file from storage
             try:
-                item = sb.table("gallery_items").select("url").eq("id", item_id).execute()
-                if item.data and item.data[0].get("url", "").startswith("http"):
+                item = sb.table("gallery_items").select("*").eq("id", item_id).execute()
+                if item.data and item.data[0].get("storage_path"):
+                    sb.storage.from_(BUCKET).remove([item.data[0]["storage_path"]])
+                elif item.data and item.data[0].get("url", "").startswith("http"):
                     url = item.data[0]["url"]
                     # Extract file path from Supabase URL
                     if "/storage/v1/object/public/" in url:
@@ -782,6 +1041,7 @@ class handler(BaseHTTPRequestHandler):
             except Exception:
                 pass
             sb.table("gallery_items").delete().eq("id", item_id).execute()
+            log_publish(sb, "gallery_items", "delete", f"id {item_id}", user)
             return self.send_json({"success": True, "message": "Gallery item deleted."})
 
         if path.startswith("/api/admin/enquiries/"):

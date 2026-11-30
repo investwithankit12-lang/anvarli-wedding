@@ -399,10 +399,21 @@
       const location = card.querySelector('.gallery-item-location');
 
       const body = lightboxModal.querySelector('.lightbox-body');
-      const existingVideo = body ? body.querySelector('video.lightbox-video') : null;
+      const existingVideo = body ? body.querySelector('.lightbox-video') : null;
       if (existingVideo) existingVideo.remove();
 
-      if (isVideo && directUrl) {
+      const embedYt = isVideo && directUrl ? (directUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/) || [])[1] : null;
+      const embedVm = isVideo && directUrl ? (directUrl.match(/vimeo\.com\/(?:video\/)?(\d+)/) || [])[1] : null;
+      if (embedYt || embedVm) {
+        lightboxImage.style.display = 'none';
+        const frame = document.createElement('iframe');
+        frame.className = 'lightbox-video';
+        frame.src = embedYt ? `https://www.youtube-nocookie.com/embed/${embedYt}?autoplay=1&rel=0` : `https://player.vimeo.com/video/${embedVm}?autoplay=1`;
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        frame.setAttribute('allowfullscreen', '');
+        frame.style.cssText = 'width:min(90vw,1100px);aspect-ratio:16/9;border:0;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,0.8);';
+        body.insertBefore(frame, lightboxCaption);
+      } else if (isVideo && directUrl) {
         lightboxImage.style.display = 'none';
         const vid = document.createElement('video');
         vid.className = 'lightbox-video';
@@ -436,9 +447,9 @@
       document.body.style.overflow = '';
       lightboxImage.src = '';
       const body = lightboxModal.querySelector('.lightbox-body');
-      const existingVideo = body ? body.querySelector('video.lightbox-video') : null;
+      const existingVideo = body ? body.querySelector('.lightbox-video') : null;
       if (existingVideo) {
-        existingVideo.pause();
+        if (existingVideo.pause) existingVideo.pause();
         existingVideo.remove();
       }
 
@@ -651,100 +662,317 @@
   }
 
   // --------------------------------------------------------------------------
-  // 7. Live Data Synchronization from Server (Services, Locations & Gallery)
+  // 7. CMS Live Content Sync
+  //    Every editable piece of the site is fetched from the backend
+  //    (/api/content, /api/services, /api/gallery, /api/testimonials,
+  //    /api/projects, /api/locations). The static HTML stays as an instant,
+  //    SEO-friendly fallback if the API is unreachable. Admin changes appear
+  //    on the next page view (edge cache ~15s) - no Git commit or redeploy.
+  //    Append ?preview=1 while logged in to the admin to see unpublished drafts.
   // --------------------------------------------------------------------------
-  async function syncServicesAndGallery() {
-    // 1. Services
-    try {
-      const res = await fetch('/api/services');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success && data.services && data.services.length) {
-          const container = document.getElementById('services-grid-container');
-          if (container) {
-            container.innerHTML = data.services.map(s => `
-              <article class="service-card-item reveal-on-scroll" role="listitem">
-                <div class="service-card-media">
-                  <picture>
-                    <img src="${s.image}" alt="${s.title}" class="service-card-img" loading="lazy" width="800" height="500" onerror="this.src='assets/gallery/mandap-decor.svg'">
-                  </picture>
-                  ${s.needs_image ? '<span class="service-needs-image-badge">NEEDS IMAGE</span>' : ''}
-                </div>
-                <div class="service-card-body">
-                  <div>
-                    <h3 class="service-card-category">${s.category}</h3>
-                    <p class="service-card-title">${s.title}</p>
-                    <p class="service-card-desc">${s.description}</p>
-                  </div>
-                </div>
-              </article>
-            `).join('');
-            initScrollReveals();
-          }
-        }
+  const IS_PREVIEW = /[?&]preview=1\b/.test(location.search);
+  const CMS_CACHE_KEY = 'occasios_cms_content_v1';
+
+  const esc = (v) => String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const safeUrl = (u) => {
+    const s = String(u || '').trim();
+    return /^(https?:\/\/|\/|assets\/|mailto:|tel:)/i.test(s) ? s : '';
+  };
+  const ytId = (u) => { const m = String(u).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/); return m ? m[1] : null; };
+  const vimeoId = (u) => { const m = String(u).match(/vimeo\.com\/(?:video\/)?(\d+)/); return m ? m[1] : null; };
+  const isDirectVideo = (u) => /\.(mp4|webm|mov)(\?|$)/i.test(u) || /\/videos\//.test(u) || u.includes('assets/uploads/');
+
+  async function getJSON(url) {
+    const res = await fetch(url, { credentials: 'same-origin' });
+    if (!res.ok) throw new Error(url + ' ' + res.status);
+    const data = await res.json();
+    if (!data.success) throw new Error(url + ' failed');
+    return data;
+  }
+
+  function setMeta(selector, value) {
+    const el = document.querySelector(selector);
+    if (el && value) el.setAttribute('content', value);
+  }
+
+  function applyContent(c) {
+    if (!c) return;
+    // Plain text bindings
+    document.querySelectorAll('[data-cms]').forEach(el => {
+      const v = c[el.dataset.cms];
+      if (typeof v === 'string' && v.trim() !== '') el.textContent = v;
+    });
+    // Contact links
+    const phone = (c['contact.phone_number'] || '').replace(/\D/g, '');
+    if (phone) {
+      document.querySelectorAll('[data-cms-tel]').forEach(a => { a.href = 'tel:+' + phone; });
+      const msg = c['contact.whatsapp_message'] || '';
+      document.querySelectorAll('[data-cms-wa]').forEach(a => {
+        a.href = 'https://wa.me/' + phone + (msg ? '?text=' + encodeURIComponent(msg) : '');
+      });
+      document.querySelectorAll('[data-cms-wa-plain]').forEach(a => {
+        a.href = 'https://wa.me/' + phone;
+        if (c['contact.phone_display']) a.textContent = 'WhatsApp Direct (' + c['contact.phone_display'] + ')';
+      });
+    }
+    if (c['contact.email']) document.querySelectorAll('[data-cms-mail]').forEach(a => { a.href = 'mailto:' + c['contact.email']; });
+    document.querySelectorAll('[data-cms-href]').forEach(a => {
+      const u = safeUrl(c[a.dataset.cmsHref]);
+      if (u) a.href = u;
+    });
+    // SEO
+    if (c['seo.title']) {
+      document.title = c['seo.title'];
+      setMeta('meta[property="og:title"]', c['seo.title']);
+      setMeta('meta[name="twitter:title"]', c['seo.title']);
+    }
+    if (c['seo.description']) {
+      setMeta('meta[name="description"]', c['seo.description']);
+      setMeta('meta[property="og:description"]', c['seo.description']);
+      setMeta('meta[name="twitter:description"]', c['seo.description']);
+    }
+    setMeta('meta[name="keywords"]', c['seo.keywords']);
+    // Announcement bar
+    const bar = document.getElementById('announcement-bar');
+    if (bar) {
+      const on = c['announcement.enabled'] === 'true' && (c['announcement.text'] || '').trim();
+      const dismissed = sessionStorage.getItem('occasios_ann_dismissed') === c['announcement.text'];
+      if (on && !dismissed) {
+        const link = safeUrl(c['announcement.link']);
+        bar.innerHTML = '<span>' + esc(c['announcement.text']) + '</span>' +
+          (link ? ' <a href="' + esc(link) + '">Learn more</a>' : '') +
+          '<button type="button" class="announcement-close" aria-label="Dismiss announcement">&times;</button>';
+        bar.hidden = false;
+        document.body.classList.add('has-announcement');
+        document.documentElement.style.setProperty('--announcement-h', bar.offsetHeight + 'px');
+        bar.querySelector('.announcement-close').addEventListener('click', () => {
+          sessionStorage.setItem('occasios_ann_dismissed', c['announcement.text']);
+          bar.hidden = true;
+          document.body.classList.remove('has-announcement');
+        });
+      } else {
+        bar.hidden = true;
+        document.body.classList.remove('has-announcement');
       }
-    } catch (e) {}
-
-    // 2. Locations
-    try {
-      const locRes = await fetch('/api/locations');
-      if (locRes.ok) {
-        const locData = await locRes.json();
-        if (locData.success && locData.locations && locData.locations.length) {
-          const distContainer = document.getElementById('districts-grid-container');
-          if (distContainer) {
-            distContainer.innerHTML = locData.locations.map(loc => `
-              <div class="district-badge" role="listitem" title="${loc.subtitle || ''}">${loc.name}</div>
-            `).join('');
-          }
-        }
+    }
+    // Promotional banner
+    const banner = document.getElementById('cms-banner');
+    const bannerSrc = safeUrl(c['banner.image']);
+    if (banner) {
+      if (bannerSrc) {
+        const img = document.getElementById('cms-banner-img');
+        img.src = bannerSrc;
+        img.alt = c['banner.image_alt'] || '';
+        const link = safeUrl(c['banner.link']);
+        if (link) banner.href = link; else banner.removeAttribute('href');
+        banner.hidden = false;
+      } else {
+        banner.hidden = true;
       }
-    } catch (e) {}
+    }
+    // About Us
+    const about = document.getElementById('about');
+    if (about) {
+      about.hidden = !(c['about.text'] || '').trim();
+      const aimg = safeUrl(c['about.image']);
+      const wrap = document.getElementById('about-image-wrap');
+      if (wrap) {
+        wrap.hidden = !aimg;
+        if (aimg) document.getElementById('about-image').src = aimg;
+      }
+    }
+  }
 
-    // 3. Gallery (Photos & Videos)
+  async function syncContent() {
     try {
-      const galRes = await fetch('/api/gallery');
-      if (galRes.ok) {
-        const galData = await galRes.json();
-        if (galData.success && galData.gallery && galData.gallery.length) {
-          const galContainer = document.getElementById('gallery-grid-container');
-          if (galContainer) {
-            galContainer.innerHTML = galData.gallery.map((item, idx) => {
-              const isVideo = item.type === 'video';
-              const mediaContent = isVideo ? `
-                <div class="gallery-media-wrapper" style="position:relative;">
-                  ${item.url.endsWith('.mp4') || item.url.endsWith('.webm') || item.url.includes('assets/uploads/') ?
-                    `<video src="${item.url}" muted playsinline loop onmouseover="this.play()" onmouseout="this.pause()" style="width:100%; height:100%; object-fit:cover;"></video>` :
-                    `<img src="assets/frames/garland-exchange/ezgif-frame-001.jpg" alt="${item.title}" class="gallery-img">`
-                  }
-                  <span class="gallery-overlay-badge" aria-hidden="true">🎬 Play Video</span>
-                </div>
-              ` : `
-                <div class="gallery-media-wrapper">
-                  <img src="${item.url}" alt="${item.title}" width="800" height="600" loading="lazy" class="gallery-img">
-                  <span class="gallery-overlay-badge" aria-hidden="true">View Celebration</span>
-                </div>
-              `;
+      const cached = JSON.parse(localStorage.getItem(CMS_CACHE_KEY) || 'null');
+      if (cached && !IS_PREVIEW) applyContent(cached);
+    } catch (e) {}
+    try {
+      let map;
+      if (IS_PREVIEW) {
+        const d = await getJSON('/api/admin/content');
+        map = {};
+        d.content.forEach(r => {
+          const v = r.draft_value != null ? r.draft_value : (r.status === 'published' ? r.content_value : '');
+          map[r.section + '.' + r.content_key] = v;
+        });
+        showPreviewBadge();
+      } else {
+        map = (await getJSON('/api/content')).map || {};
+        try { localStorage.setItem(CMS_CACHE_KEY, JSON.stringify(map)); } catch (e) {}
+      }
+      applyContent(map);
+    } catch (e) {}
+  }
 
-              return `
-                <figure class="gallery-item reveal-on-scroll" data-gallery-index="${idx}">
-                  <button type="button" class="gallery-card" data-type="${item.type}" data-url="${item.url}" data-title="${item.title}" data-category="${item.category}" aria-label="Enlarge view: ${item.title}">
-                    ${mediaContent}
-                    <figcaption class="gallery-caption">
-                      <h3 class="gallery-item-title">${item.title}</h3>
-                      <p class="gallery-item-location">${item.category}</p>
-                    </figcaption>
-                  </button>
-                </figure>
-              `;
-            }).join('');
-            initScrollReveals();
-            initGalleryLightbox();
-          }
-        }
+  function showPreviewBadge() {
+    if (document.getElementById('cms-preview-badge')) return;
+    const b = document.createElement('div');
+    b.id = 'cms-preview-badge';
+    b.textContent = 'PREVIEW MODE - showing unpublished drafts';
+    b.style.cssText = 'position:fixed;bottom:16px;left:16px;z-index:2000;padding:8px 14px;border-radius:6px;' +
+      'background:#100207;color:#FBF0CC;border:1px solid #D4AF37;font-size:12px;letter-spacing:.05em;';
+    document.body.appendChild(b);
+  }
+
+  function cardHTML(img, alt, category, title, desc, extraBadge) {
+    return `
+      <article class="service-card-item reveal-on-scroll" role="listitem">
+        <div class="service-card-media">
+          <picture>
+            <img src="${esc(safeUrl(img) || 'assets/gallery/mandap-decor.svg')}" alt="${esc(alt)}" class="service-card-img" loading="lazy" decoding="async" width="800" height="500" onerror="this.onerror=null;this.src='assets/gallery/mandap-decor.svg'">
+          </picture>
+          ${extraBadge || ''}
+        </div>
+        <div class="service-card-body">
+          <div>
+            <h3 class="service-card-category">${esc(category)}</h3>
+            <p class="service-card-title">${esc(title)}</p>
+            <p class="service-card-desc">${esc(desc)}</p>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  async function syncServices() {
+    try {
+      const data = await getJSON(IS_PREVIEW ? '/api/admin/services' : '/api/services');
+      let list = data.services || [];
+      if (IS_PREVIEW) list = list.slice().sort((a, b) => (a.display_order || 0) - (b.display_order || 0) || a.id - b.id);
+      const container = document.getElementById('services-grid-container');
+      if (container && list.length) {
+        container.innerHTML = list.map(s => cardHTML(s.image, s.title, s.category, s.title, s.description,
+          s.status === 'draft' ? '<span class="service-needs-image-badge">DRAFT</span>' : '')).join('');
       }
     } catch (e) {}
   }
+
+  async function syncLocations() {
+    try {
+      const d = await getJSON('/api/locations');
+      const box = document.getElementById('districts-grid-container');
+      if (box && d.locations && d.locations.length) {
+        box.innerHTML = d.locations.map(loc =>
+          `<div class="district-badge" role="listitem" title="${esc(loc.subtitle || '')}">${esc(loc.name)}</div>`).join('');
+      }
+    } catch (e) {}
+  }
+
+  function galleryItemHTML(item, idx) {
+    const url = safeUrl(item.url);
+    const isVideo = item.type === 'video';
+    let media;
+    if (isVideo) {
+      const yt = ytId(url), vm = vimeoId(url);
+      const poster = yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : 'assets/frames/garland-exchange/ezgif-frame-001.jpg';
+      media = (isDirectVideo(url) && !yt && !vm)
+        ? `<video src="${esc(url)}#t=0.1" muted playsinline loop preload="metadata" onmouseover="this.play()" onmouseout="this.pause()" style="width:100%; height:100%; object-fit:cover;"></video>`
+        : `<img src="${esc(poster)}" alt="${esc(item.title)}" class="gallery-img" loading="lazy" decoding="async" width="800" height="600">`;
+      media = `<div class="gallery-media-wrapper" style="position:relative;">${media}<span class="gallery-overlay-badge" aria-hidden="true">&#127916; Play Video</span></div>`;
+    } else {
+      media = `<div class="gallery-media-wrapper">
+          <img src="${esc(url)}" alt="${esc(item.description || item.title)}" width="800" height="600" loading="${idx < 3 ? 'eager' : 'lazy'}" decoding="async" class="gallery-img">
+          <span class="gallery-overlay-badge" aria-hidden="true">View Celebration</span>
+        </div>`;
+    }
+    return `
+      <figure class="gallery-item reveal-on-scroll${item.is_featured ? ' gallery-item--featured' : ''}" data-gallery-index="${idx}" data-category="${esc(item.category)}">
+        <button type="button" class="gallery-card" data-type="${esc(item.type)}" data-url="${esc(url)}" data-title="${esc(item.title)}" data-category="${esc(item.category)}" aria-label="Enlarge view: ${esc(item.title)}">
+          ${media}
+          <figcaption class="gallery-caption">
+            <h3 class="gallery-item-title">${esc(item.title)}</h3>
+            <p class="gallery-item-location">${esc(item.category)}</p>
+          </figcaption>
+        </button>
+      </figure>`;
+  }
+
+  function renderGalleryFilters(items, grid) {
+    const old = document.getElementById('gallery-filter-bar');
+    if (old) old.remove();
+    const cats = [...new Set(items.map(i => i.category).filter(Boolean))];
+    if (cats.length < 2) return;
+    const bar = document.createElement('div');
+    bar.id = 'gallery-filter-bar';
+    bar.className = 'gallery-filter-bar';
+    bar.setAttribute('role', 'tablist');
+    bar.innerHTML = ['All', ...cats].map((c, i) =>
+      `<button type="button" class="gallery-filter-btn${i === 0 ? ' active' : ''}" data-filter="${esc(c)}">${esc(c)}</button>`).join('');
+    grid.parentNode.insertBefore(bar, grid);
+    bar.addEventListener('click', (e) => {
+      const btn = e.target.closest('.gallery-filter-btn');
+      if (!btn) return;
+      bar.querySelectorAll('.gallery-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+      const f = btn.dataset.filter;
+      grid.querySelectorAll('.gallery-item').forEach(fig => {
+        fig.hidden = !(f === 'All' || fig.dataset.category === f);
+      });
+    });
+  }
+
+  async function syncGallery() {
+    try {
+      const data = await getJSON(IS_PREVIEW ? '/api/admin/gallery' : '/api/gallery');
+      let items = (data.gallery || []).slice();
+      // Featured first, then admin-defined order
+      items.sort((a, b) => (b.is_featured || 0) - (a.is_featured || 0) || (a.display_order || 0) - (b.display_order || 0) || a.id - b.id);
+      const grid = document.getElementById('gallery-grid-container');
+      if (grid && items.length) {
+        grid.innerHTML = items.map(galleryItemHTML).join('');
+        renderGalleryFilters(items, grid);
+        initGalleryLightbox();
+      }
+    } catch (e) {}
+  }
+
+  async function syncTestimonials() {
+    try {
+      const d = await getJSON('/api/testimonials');
+      const grid = document.getElementById('testimonials-grid-container');
+      if (grid && d.testimonials && d.testimonials.length) {
+        grid.innerHTML = d.testimonials.map(t => `
+          <blockquote class="testimonial-card reveal-on-scroll">
+            <p class="testimonial-quote">&ldquo;${esc(t.review_text)}&rdquo;</p>
+            <footer class="testimonial-author">
+              <cite class="author-name">${esc(t.client_name)}</cite>
+              <span class="author-meta">${esc(t.event_type)}</span>
+            </footer>
+          </blockquote>`).join('');
+      }
+    } catch (e) {}
+  }
+
+  async function syncProjects() {
+    try {
+      const d = await getJSON('/api/projects');
+      const section = document.getElementById('projects');
+      const grid = document.getElementById('projects-grid-container');
+      if (section && grid) {
+        const list = d.projects || [];
+        section.hidden = !list.length;
+        grid.innerHTML = list.map(p => cardHTML(p.image, p.title,
+          [p.event_type, p.location].filter(Boolean).join(' \u2022 '), p.title,
+          [p.event_date, p.description].filter(Boolean).join(' \u2014 '))).join('');
+      }
+    } catch (e) {}
+  }
+
+  async function syncServicesAndGallery() {
+    await Promise.all([syncContent(), syncServices(), syncLocations(), syncGallery(), syncTestimonials(), syncProjects()]);
+    initScrollReveals();
+  }
+
+  // Refresh content when a visitor returns to the tab (picks up fresh admin edits).
+  let lastSync = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastSync > 60000) {
+      lastSync = Date.now();
+      syncServicesAndGallery();
+    }
+  });
 
   // --------------------------------------------------------------------------
   // Document Ready Initialization
