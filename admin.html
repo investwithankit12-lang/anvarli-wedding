@@ -715,11 +715,14 @@
       <button type="button" class="nav-tab-btn active" data-tab="tab-services">
         Services Categories <span class="tab-counter" id="counter-services">17</span>
       </button>
-      <button type="button" class="nav-tab-btn" data-tab="tab-images">
-        Service Images Manager <span class="tab-counter" id="counter-images">17</span>
+      <button type="button" class="nav-tab-btn" data-tab="tab-locations">
+        Service Locations <span class="tab-counter" id="counter-locations">8</span>
       </button>
       <button type="button" class="nav-tab-btn" data-tab="tab-gallery">
-        Gallery &amp; Media <span class="tab-counter" id="counter-gallery">7</span>
+        Photos &amp; Videos Media <span class="tab-counter" id="counter-gallery">7</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="tab-images">
+        Service Images Grid <span class="tab-counter" id="counter-images">17</span>
       </button>
       <button type="button" class="nav-tab-btn" data-tab="tab-enquiries">
         Client Enquiries <span class="tab-counter" id="counter-enquiries">0</span>
@@ -737,7 +740,7 @@
       <div class="panel-header">
         <div>
           <h2 class="panel-title">Services Categories Manager</h2>
-          <p class="panel-subtitle">Add, edit, and organize the 17 event categories displayed on the public site.</p>
+          <p class="panel-subtitle">Add, edit, and organize all event categories displayed on the public site with photos from device.</p>
         </div>
         <button type="button" class="btn btn-gold" id="btn-add-service">
           + Add New Service
@@ -755,6 +758,7 @@
             <thead>
               <tr>
                 <th style="width: 50px;">ID</th>
+                <th style="width: 90px;">Photo</th>
                 <th style="width: 220px;">Category</th>
                 <th style="width: 240px;">Display Title</th>
                 <th>Description</th>
@@ -763,7 +767,7 @@
               </tr>
             </thead>
             <tbody id="services-table-body">
-              <tr><td colspan="6" style="text-align: center; padding: 2rem;">Loading services...</td></tr>
+              <tr><td colspan="7" style="text-align: center; padding: 2rem;">Loading services...</td></tr>
             </tbody>
           </table>
         </div>
@@ -771,13 +775,86 @@
     </section>
 
     <!-- =====================================================================
-         TAB 2: SERVICE IMAGES MANAGER
+         TAB 2: LOCATIONS MANAGER
+         ===================================================================== -->
+    <section class="tab-panel" id="tab-locations">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Service Locations &amp; Districts Manager</h2>
+          <p class="panel-subtitle">Change, add, or remove coverage cities, districts, and regions displayed on the website.</p>
+        </div>
+        <button type="button" class="btn btn-gold" id="btn-add-location">
+          + Add New Location
+        </button>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="card-header-bar">
+          <input type="text" class="search-input" id="search-locations" placeholder="Search locations by district, city, or venue note...">
+          <span style="font-size: 0.85rem; color: var(--color-text-muted);" id="locations-count-label">Showing 8 locations</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 50px;">ID</th>
+                <th style="width: 220px;">Location / District</th>
+                <th style="width: 260px;">Region Tag / Subtitle</th>
+                <th>Coverage Details / Venues</th>
+                <th style="width: 110px;">Status</th>
+                <th style="width: 150px; text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="locations-table-body">
+              <tr><td colspan="6" style="text-align: center; padding: 2rem;">Loading locations...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: PHOTOS & VIDEOS MEDIA MANAGER
+         ===================================================================== -->
+    <section class="tab-panel" id="tab-gallery">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Photos &amp; Videos Media Manager</h2>
+          <p class="panel-subtitle">Upload event photos and videos directly from your device, or add video links to display in the live gallery.</p>
+        </div>
+        <button type="button" class="btn btn-gold" id="btn-add-gallery">
+          + Upload Media from Device
+        </button>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="card-header-bar">
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <label style="font-size: 0.85rem; color: var(--color-text-muted);" for="filter-gallery-type">Filter:</label>
+            <select id="filter-gallery-type" class="filter-select">
+              <option value="all">All Media (Photos &amp; Videos)</option>
+              <option value="photo">Photos Only 📸</option>
+              <option value="video">Videos Only 🎬</option>
+            </select>
+          </div>
+          <span style="font-size: 0.85rem; color: var(--color-text-muted);" id="gallery-count-label">Showing 7 items</span>
+        </div>
+
+        <div class="gallery-admin-grid" id="gallery-admin-grid">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 4: SERVICE IMAGES GRID
          ===================================================================== -->
     <section class="tab-panel" id="tab-images">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">Service Images Manager</h2>
-          <p class="panel-subtitle">Upload, preview, validate, and replace images for each service category.</p>
+          <h2 class="panel-title">Service Images Quick Upload Grid</h2>
+          <p class="panel-subtitle">Visual grid to review and replace photos for each of the event services from device.</p>
         </div>
         <div style="display: flex; gap: 0.5rem; align-items: center;">
           <label style="font-size: 0.85rem; color: var(--color-text-muted);" for="filter-image-status">Filter:</label>
@@ -797,28 +874,7 @@
     </section>
 
     <!-- =====================================================================
-         TAB 3: GALLERY MANAGER
-         ===================================================================== -->
-    <section class="tab-panel" id="tab-gallery">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title">Gallery &amp; Video Media Manager</h2>
-          <p class="panel-subtitle">Manage high-resolution event photos and video showcase links on the website gallery.</p>
-        </div>
-        <button type="button" class="btn btn-gold" id="btn-add-gallery">
-          + Add Media Item
-        </button>
-      </div>
-
-      <div class="dashboard-card">
-        <div class="gallery-admin-grid" id="gallery-admin-grid">
-          <!-- Dynamically populated -->
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         TAB 4: ENQUIRIES MANAGER
+         TAB 5: ENQUIRIES MANAGER
          ===================================================================== -->
     <section class="tab-panel" id="tab-enquiries">
       <div class="panel-header">
@@ -897,8 +953,20 @@
             <textarea id="modal-service-desc" class="form-control" rows="3" required placeholder="Detailed Bengali wedding styling description..."></textarea>
           </div>
           <div class="form-group">
-            <label for="modal-service-image" class="form-label">Image Path / URL</label>
-            <input type="text" id="modal-service-image" class="form-control" value="assets/gallery/mandap-decor.svg">
+            <label class="form-label">Service Image (Choose from Device)</label>
+            <div class="svc-img-upload-box" id="service-upload-box" onclick="document.getElementById('modal-service-file').click()" style="cursor:pointer; border:1px dashed var(--color-gold); border-radius:6px; padding:1.25rem; text-align:center; background:rgba(212,175,55,0.06); transition: all 0.2s ease;">
+              <div id="service-preview-wrap">
+                <img id="service-img-preview" src="" alt="preview" style="display:none; width:100%; max-height:160px; object-fit:cover; border-radius:4px; margin-bottom:0.5rem; border:1px solid var(--color-gold);">
+                <div id="service-upload-placeholder" style="text-align:center; color:var(--color-text-muted);">
+                  <div style="font-size:1.8rem; margin-bottom:0.35rem;">📷</div>
+                  <p style="font-weight:600; color:var(--color-gold-warm);">Click to choose photo from device</p>
+                  <p style="font-size:0.75rem; margin-top:0.25rem; color:var(--color-text-faint);">JPG, PNG, WEBP, SVG · Up to 15MB</p>
+                </div>
+              </div>
+            </div>
+            <input type="file" id="modal-service-file" style="display:none;" accept="image/jpeg,image/png,image/webp,image/svg+xml">
+            <input type="hidden" id="modal-service-image" value="assets/gallery/mandap-decor.svg">
+            <p id="service-file-name" style="margin-top:0.4rem; font-size:0.8rem; color:var(--color-gold-warm);"></p>
           </div>
           <div style="display: flex; align-items: center; gap: 0.5rem;">
             <input type="checkbox" id="modal-service-needs-image" style="width: 18px; height: 18px; cursor: pointer;">
@@ -914,7 +982,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 2: ADD / EDIT GALLERY ITEM
+       MODAL 2: ADD / EDIT GALLERY ITEM (Photos & Videos from Device)
        ===================================================================== -->
   <div class="modal-backdrop" id="gallery-modal" hidden>
     <div class="modal-dialog">
@@ -930,8 +998,8 @@
           <div class="form-group">
             <label for="modal-gallery-type" class="form-label">Media Type *</label>
             <select id="modal-gallery-type" class="form-control" required>
-              <option value="photo">Photo (Image)</option>
-              <option value="video">Video (YouTube / Vimeo)</option>
+              <option value="photo">Photo (Image from Device)</option>
+              <option value="video">Video (Video File or Video Link)</option>
             </select>
           </div>
 
@@ -942,36 +1010,100 @@
 
           <div class="form-group">
             <label for="modal-gallery-category" class="form-label">Category *</label>
-            <input type="text" id="modal-gallery-category" class="form-control" required placeholder="e.g. Wedding / Haldi / Reception">
+            <input type="text" id="modal-gallery-category" class="form-control" required placeholder="e.g. Wedding / Haldi / Reception / Sangeet">
           </div>
 
           <!-- PHOTO: file upload with preview (shown when type=photo) -->
           <div class="form-group" id="gallery-photo-group">
-            <label class="form-label">Upload Photo *</label>
-            <div class="svc-img-upload-box" id="gallery-upload-box" onclick="document.getElementById('modal-gallery-file').click()" style="cursor:pointer;">
+            <label class="form-label">Upload Photo from Device *</label>
+            <div class="svc-img-upload-box" id="gallery-upload-box" onclick="document.getElementById('modal-gallery-file').click()" style="cursor:pointer; border:1px dashed var(--color-gold); border-radius:6px; padding:1.25rem; text-align:center; background:rgba(212,175,55,0.06);">
               <div id="gallery-preview-wrap">
-                <img id="gallery-img-preview" src="" alt="preview" style="display:none; width:100%; max-height:160px; object-fit:cover; border-radius:4px;">
-                <div id="gallery-upload-placeholder" style="text-align:center; padding:1.5rem 1rem; color:var(--color-text-muted);">
-                  <div style="font-size:2rem; margin-bottom:0.5rem;">📷</div>
-                  <p style="font-weight:600; color:var(--color-gold-warm);">Click to choose image from device</p>
-                  <p style="font-size:0.8rem; margin-top:0.25rem;">JPG, PNG, WEBP · Max 25 MB</p>
+                <img id="gallery-img-preview" src="" alt="preview" style="display:none; width:100%; max-height:160px; object-fit:cover; border-radius:4px; margin-bottom:0.5rem; border:1px solid var(--color-gold);">
+                <div id="gallery-upload-placeholder" style="text-align:center; color:var(--color-text-muted);">
+                  <div style="font-size:2rem; margin-bottom:0.35rem;">📷</div>
+                  <p style="font-weight:600; color:var(--color-gold-warm);">Click to choose photo from device</p>
+                  <p style="font-size:0.8rem; margin-top:0.25rem; color:var(--color-text-faint);">JPG, PNG, WEBP · Max 25 MB</p>
                 </div>
               </div>
             </div>
             <input type="file" id="modal-gallery-file" style="display:none;" accept="image/jpeg,image/png,image/webp">
-            <p id="gallery-file-name" style="margin-top:0.5rem; font-size:0.8rem; color:var(--color-gold-warm);"></p>
+            <p id="gallery-file-name" style="margin-top:0.4rem; font-size:0.8rem; color:var(--color-gold-warm);"></p>
           </div>
 
-          <!-- VIDEO: embed URL (shown when type=video) -->
+          <!-- VIDEO: device upload or embed URL (shown when type=video) -->
           <div class="form-group" id="gallery-video-group" style="display:none;">
-            <label for="modal-gallery-video-url" class="form-label">Video Embed URL *</label>
-            <input type="url" id="modal-gallery-video-url" class="form-control" placeholder="https://www.youtube.com/embed/VIDEO_ID">
-            <p style="font-size:0.8rem; color:var(--color-text-muted); margin-top:0.4rem;">Paste a YouTube or Vimeo embed link (e.g. youtube.com/embed/…)</p>
+            <div style="display:flex; gap:0.5rem; margin-bottom:0.75rem;">
+              <button type="button" class="btn btn-gold" id="btn-video-mode-file" style="flex:1; font-size:0.85rem; padding:0.4rem;">Upload Video from Device</button>
+              <button type="button" class="btn btn-outline" id="btn-video-mode-url" style="flex:1; font-size:0.85rem; padding:0.4rem;">Video Link (YouTube / MP4)</button>
+            </div>
+
+            <!-- Video File from Device -->
+            <div id="video-file-subgroup">
+              <label class="form-label">Upload Video from Device</label>
+              <div class="svc-img-upload-box" id="gallery-video-upload-box" onclick="document.getElementById('modal-gallery-video-file').click()" style="cursor:pointer; border:1px dashed var(--color-gold); border-radius:6px; padding:1.25rem; text-align:center; background:rgba(212,175,55,0.06);">
+                <video id="gallery-video-preview" controls style="display:none; width:100%; max-height:180px; border-radius:4px; margin-bottom:0.5rem;"></video>
+                <div id="gallery-video-placeholder" style="text-align:center; color:var(--color-text-muted);">
+                  <div style="font-size:2rem; margin-bottom:0.35rem;">🎬</div>
+                  <p style="font-weight:600; color:var(--color-gold-warm);">Click to choose video from device</p>
+                  <p style="font-size:0.8rem; margin-top:0.25rem; color:var(--color-text-faint);">MP4, WEBM, MOV · Up to 60 MB</p>
+                </div>
+              </div>
+              <input type="file" id="modal-gallery-video-file" style="display:none;" accept="video/mp4,video/webm,video/quicktime">
+              <p id="gallery-video-file-name" style="margin-top:0.4rem; font-size:0.8rem; color:var(--color-gold-warm);"></p>
+            </div>
+
+            <!-- Video URL input -->
+            <div id="video-url-subgroup" style="display:none; margin-top:0.5rem;">
+              <label for="modal-gallery-video-url" class="form-label">Video Embed or Stream URL</label>
+              <input type="url" id="modal-gallery-video-url" class="form-control" placeholder="https://www.youtube.com/embed/VIDEO_ID or .mp4 link">
+              <p style="font-size:0.8rem; color:var(--color-text-muted); margin-top:0.4rem;">Paste a YouTube embed link, Vimeo link, or hosted MP4 video URL.</p>
+            </div>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" data-close="gallery-modal">Cancel</button>
           <button type="submit" class="btn btn-gold" id="gallery-save-btn">Save Media</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: ADD / EDIT LOCATION
+       ===================================================================== -->
+  <div class="modal-backdrop" id="location-modal" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="location-modal-title">Add Service Location</h3>
+        <button type="button" class="modal-close-btn" data-close="location-modal">&times;</button>
+      </div>
+      <form id="location-form">
+        <div class="modal-body">
+          <input type="hidden" id="location-edit-id" value="">
+          <div class="form-group">
+            <label for="modal-location-name" class="form-label">Location / District Name *</label>
+            <input type="text" id="modal-location-name" class="form-control" required placeholder="e.g. Siliguri & North Bengal">
+          </div>
+          <div class="form-group">
+            <label for="modal-location-subtitle" class="form-label">Region Tag / Subtitle</label>
+            <input type="text" id="modal-location-subtitle" class="form-control" placeholder="e.g. Tea Garden & Destination Hill Weddings">
+          </div>
+          <div class="form-group">
+            <label for="modal-location-desc" class="form-label">Coverage Description / Venues</label>
+            <textarea id="modal-location-desc" class="form-control" rows="3" placeholder="Full logistical framework, catering, and on-ground management across the district..."></textarea>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
+            <input type="checkbox" id="modal-location-active" checked style="width: 18px; height: 18px; cursor: pointer;">
+            <label for="modal-location-active" style="font-size: 0.9rem; cursor: pointer; color: var(--color-gold-warm);">Display actively on public website</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="location-modal">Cancel</button>
+          <button type="submit" class="btn btn-gold" id="location-save-btn">Save Location</button>
+        </div>
+      </form>
+    </div>
+  </div>
         </div>
       </form>
     </div>
@@ -1053,7 +1185,7 @@
       });
 
       // -----------------------------------------------------------------------
-      // 1. SERVICES CRUD
+      // 1. SERVICES CRUD (With Direct Device Photo Upload)
       // -----------------------------------------------------------------------
       let allServices = [];
 
@@ -1065,9 +1197,12 @@
             allServices = data.services;
             renderServicesTable(allServices);
             renderServiceImagesGrid(allServices);
-            document.getElementById('counter-services').textContent = allServices.length;
-            document.getElementById('counter-images').textContent = allServices.length;
-            document.getElementById('services-count-label').textContent = `Showing ${allServices.length} categories`;
+            const counter = document.getElementById('counter-services');
+            if (counter) counter.textContent = allServices.length;
+            const imgCounter = document.getElementById('counter-images');
+            if (imgCounter) imgCounter.textContent = allServices.length;
+            const label = document.getElementById('services-count-label');
+            if (label) label.textContent = `Showing ${allServices.length} categories`;
           }
         } catch (e) {
           console.error('Error loading services:', e);
@@ -1077,16 +1212,19 @@
       function renderServicesTable(services) {
         const tbody = document.getElementById('services-table-body');
         if (!services.length) {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem;">No services found.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem;">No services found.</td></tr>';
           return;
         }
 
         tbody.innerHTML = services.map(s => `
           <tr>
             <td><strong>#${s.id}</strong></td>
+            <td>
+              <img src="${s.image}" alt="${escapeHtml(s.title)}" style="width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid rgba(212,175,55,0.45); background: #180308;" onerror="this.src='assets/gallery/mandap-decor.svg'">
+            </td>
             <td><strong style="color: var(--color-gold-light);">${escapeHtml(s.category)}</strong></td>
             <td>${escapeHtml(s.title)}</td>
-            <td style="color: var(--color-text-muted);">${escapeHtml(s.description)}</td>
+            <td style="color: var(--color-text-muted); font-size: 0.85rem;">${escapeHtml(s.description)}</td>
             <td>
               ${s.needs_image ? '<span class="needs-image-badge">NEEDS IMAGE</span>' : '<span class="has-image-badge">&#10003; Active Image</span>'}
             </td>
@@ -1099,15 +1237,40 @@
       }
 
       // Search services
-      document.getElementById('search-services').addEventListener('input', (e) => {
-        const q = e.target.value.toLowerCase().trim();
-        const filtered = allServices.filter(s => 
-          s.category.toLowerCase().includes(q) || 
-          s.title.toLowerCase().includes(q) || 
-          s.description.toLowerCase().includes(q)
-        );
-        renderServicesTable(filtered);
-      });
+      const searchServicesInput = document.getElementById('search-services');
+      if (searchServicesInput) {
+        searchServicesInput.addEventListener('input', (e) => {
+          const q = e.target.value.toLowerCase().trim();
+          const filtered = allServices.filter(s => 
+            s.category.toLowerCase().includes(q) || 
+            s.title.toLowerCase().includes(q) || 
+            s.description.toLowerCase().includes(q)
+          );
+          renderServicesTable(filtered);
+        });
+      }
+
+      // Device Photo picker preview for Services
+      const modalServiceFile = document.getElementById('modal-service-file');
+      if (modalServiceFile) {
+        modalServiceFile.addEventListener('change', function() {
+          const file = this.files[0];
+          if (!file) return;
+          const fileNameLabel = document.getElementById('service-file-name');
+          if (fileNameLabel) fileNameLabel.textContent = '📎 Selected: ' + file.name;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const preview = document.getElementById('service-img-preview');
+            if (preview) {
+              preview.src = ev.target.result;
+              preview.style.display = 'block';
+            }
+            const placeholder = document.getElementById('service-upload-placeholder');
+            if (placeholder) placeholder.style.display = 'none';
+          };
+          reader.readAsDataURL(file);
+        });
+      }
 
       // Add Service Modal Open
       document.getElementById('btn-add-service').addEventListener('click', () => {
@@ -1118,6 +1281,13 @@
         document.getElementById('modal-service-desc').value = '';
         document.getElementById('modal-service-image').value = 'assets/gallery/mandap-decor.svg';
         document.getElementById('modal-service-needs-image').checked = false;
+        if (modalServiceFile) modalServiceFile.value = '';
+        const fileNameLabel = document.getElementById('service-file-name');
+        if (fileNameLabel) fileNameLabel.textContent = '';
+        const preview = document.getElementById('service-img-preview');
+        if (preview) { preview.src = ''; preview.style.display = 'none'; }
+        const placeholder = document.getElementById('service-upload-placeholder');
+        if (placeholder) placeholder.style.display = 'block';
         document.getElementById('service-modal').removeAttribute('hidden');
       });
 
@@ -1132,6 +1302,16 @@
         document.getElementById('modal-service-desc').value = s.description;
         document.getElementById('modal-service-image').value = s.image;
         document.getElementById('modal-service-needs-image').checked = !!s.needs_image;
+        if (modalServiceFile) modalServiceFile.value = '';
+        const fileNameLabel = document.getElementById('service-file-name');
+        if (fileNameLabel) fileNameLabel.textContent = '';
+        const preview = document.getElementById('service-img-preview');
+        if (preview) {
+          preview.src = s.image;
+          preview.style.display = 'block';
+        }
+        const placeholder = document.getElementById('service-upload-placeholder');
+        if (placeholder) placeholder.style.display = 'none';
         document.getElementById('service-modal').removeAttribute('hidden');
       };
 
@@ -1149,19 +1329,49 @@
         }
       };
 
-      // Save Service Form
+      // Save Service Form (Handles direct device upload)
       document.getElementById('service-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const saveBtn = e.target.querySelector('button[type="submit"]');
         const editId = document.getElementById('service-edit-id').value;
+        let imageUrl = document.getElementById('modal-service-image').value.trim();
+
+        // If user picked a new file from device, upload it first
+        if (modalServiceFile && modalServiceFile.files.length > 0) {
+          const file = modalServiceFile.files[0];
+          if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Uploading Photo...'; }
+          try {
+            const base64Data = await readFileAsDataURL(file);
+            const upRes = await fetch('/api/admin/upload', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ file_data: base64Data, filename: file.name })
+            });
+            const upData = await upRes.json();
+            if (upData.success && upData.url) {
+              imageUrl = upData.url;
+            } else {
+              alert(upData.error || 'Failed to upload photo.');
+              if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Service'; }
+              return;
+            }
+          } catch (err) {
+            alert('Error uploading photo from device.');
+            if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Service'; }
+            return;
+          }
+        }
+
         const payload = {
           category: document.getElementById('modal-service-category').value.trim(),
           title: document.getElementById('modal-service-title').value.trim(),
           description: document.getElementById('modal-service-desc').value.trim(),
-          image: document.getElementById('modal-service-image').value.trim(),
+          image: imageUrl,
           needs_image: document.getElementById('modal-service-needs-image').checked ? 1 : 0
         };
 
         try {
+          if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving...'; }
           let res;
           if (editId) {
             res = await fetch(`/api/admin/services/${editId}`, {
@@ -1181,14 +1391,520 @@
             showToast(editId ? 'Service updated successfully!' : 'Service added successfully!');
             document.getElementById('service-modal').setAttribute('hidden', '');
             loadServices();
+          } else {
+            showToast('Failed to save service.');
           }
         } catch (err) {
           showToast('Error saving service.');
+        } finally {
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Service'; }
         }
       });
 
       // -----------------------------------------------------------------------
-      // 2. SERVICE IMAGES MANAGER
+      // 2. LOCATIONS CRUD
+      // -----------------------------------------------------------------------
+      let allLocations = [];
+
+      async function loadLocations() {
+        try {
+          const res = await fetch('/api/admin/locations');
+          const data = await res.json();
+          if (data.success) {
+            allLocations = data.locations;
+            renderLocationsTable(allLocations);
+            const counter = document.getElementById('counter-locations');
+            if (counter) counter.textContent = allLocations.length;
+            const label = document.getElementById('locations-count-label');
+            if (label) label.textContent = `Showing ${allLocations.length} locations`;
+          }
+        } catch (e) {
+          console.error('Error loading locations:', e);
+        }
+      }
+
+      function renderLocationsTable(locations) {
+        const tbody = document.getElementById('locations-table-body');
+        if (!locations.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem;">No service locations found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = locations.map(loc => `
+          <tr>
+            <td><strong>#${loc.id}</strong></td>
+            <td><strong style="color: var(--color-gold-light);">${escapeHtml(loc.name)}</strong></td>
+            <td><span style="color: var(--color-gold-warm); font-size: 0.9rem;">${escapeHtml(loc.subtitle || '—')}</span></td>
+            <td style="color: var(--color-text-muted); font-size: 0.85rem;">${escapeHtml(loc.description || '—')}</td>
+            <td>
+              ${loc.is_active ? '<span class="has-image-badge">&#10003; Active</span>' : '<span class="needs-image-badge">Inactive</span>'}
+            </td>
+            <td style="text-align: right; white-space: nowrap;">
+              <button type="button" class="btn btn-outline" style="padding: 0.35rem 0.65rem;" onclick="editLocation(${loc.id})">Edit</button>
+              <button type="button" class="btn btn-danger" style="padding: 0.35rem 0.65rem;" onclick="deleteLocation(${loc.id})">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // Search locations
+      const searchLocationsInput = document.getElementById('search-locations');
+      if (searchLocationsInput) {
+        searchLocationsInput.addEventListener('input', (e) => {
+          const q = e.target.value.toLowerCase().trim();
+          const filtered = allLocations.filter(loc => 
+            loc.name.toLowerCase().includes(q) || 
+            (loc.subtitle && loc.subtitle.toLowerCase().includes(q)) || 
+            (loc.description && loc.description.toLowerCase().includes(q))
+          );
+          renderLocationsTable(filtered);
+        });
+      }
+
+      // Add Location button
+      const btnAddLocation = document.getElementById('btn-add-location');
+      if (btnAddLocation) {
+        btnAddLocation.addEventListener('click', () => {
+          document.getElementById('location-edit-id').value = '';
+          document.getElementById('location-modal-title').textContent = 'Add Service Location';
+          document.getElementById('modal-location-name').value = '';
+          document.getElementById('modal-location-subtitle').value = '';
+          document.getElementById('modal-location-desc').value = '';
+          document.getElementById('modal-location-active').checked = true;
+          document.getElementById('location-modal').removeAttribute('hidden');
+        });
+      }
+
+      // Edit Location
+      window.editLocation = function(id) {
+        const loc = allLocations.find(x => x.id === id);
+        if (!loc) return;
+        document.getElementById('location-edit-id').value = loc.id;
+        document.getElementById('location-modal-title').textContent = 'Edit Location: ' + loc.name;
+        document.getElementById('modal-location-name').value = loc.name;
+        document.getElementById('modal-location-subtitle').value = loc.subtitle || '';
+        document.getElementById('modal-location-desc').value = loc.description || '';
+        document.getElementById('modal-location-active').checked = !!loc.is_active;
+        document.getElementById('location-modal').removeAttribute('hidden');
+      };
+
+      // Delete Location
+      window.deleteLocation = async function(id) {
+        if (!confirm('Are you sure you want to delete this service location?')) return;
+        try {
+          const res = await fetch(`/api/admin/locations/${id}`, { method: 'DELETE' });
+          if (res.ok) {
+            showToast('Location deleted successfully.');
+            loadLocations();
+          } else {
+            showToast('Failed to delete location.');
+          }
+        } catch (e) {
+          showToast('Error deleting location.');
+        }
+      };
+
+      // Save Location Form
+      const locationForm = document.getElementById('location-form');
+      if (locationForm) {
+        locationForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const saveBtn = document.getElementById('location-save-btn');
+          const editId = document.getElementById('location-edit-id').value;
+          const payload = {
+            name: document.getElementById('modal-location-name').value.trim(),
+            subtitle: document.getElementById('modal-location-subtitle').value.trim(),
+            description: document.getElementById('modal-location-desc').value.trim(),
+            is_active: document.getElementById('modal-location-active').checked ? 1 : 0
+          };
+
+          try {
+            if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving...'; }
+            let res;
+            if (editId) {
+              res = await fetch(`/api/admin/locations/${editId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+            } else {
+              res = await fetch('/api/admin/locations', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+            }
+
+            if (res.ok) {
+              showToast(editId ? 'Location updated successfully!' : 'Location added successfully!');
+              document.getElementById('location-modal').setAttribute('hidden', '');
+              loadLocations();
+            } else {
+              showToast('Failed to save location.');
+            }
+          } catch (err) {
+            showToast('Error saving location.');
+          } finally {
+            if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Location'; }
+          }
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. PHOTOS & VIDEOS MEDIA MANAGER (Device Upload + Video Links)
+      // -----------------------------------------------------------------------
+      let allGallery = [];
+
+      async function loadGallery() {
+        try {
+          const res = await fetch('/api/admin/gallery');
+          const data = await res.json();
+          if (data.success) {
+            allGallery = data.gallery;
+            renderGalleryGrid(allGallery);
+            const counter = document.getElementById('counter-gallery');
+            if (counter) counter.textContent = allGallery.length;
+            const countLabel = document.getElementById('gallery-count-label');
+            if (countLabel) countLabel.textContent = `Showing ${allGallery.length} items`;
+          }
+        } catch (e) {
+          console.error('Error loading gallery:', e);
+        }
+      }
+
+      function renderGalleryGrid(items) {
+        const grid = document.getElementById('gallery-admin-grid');
+        const filter = document.getElementById('filter-gallery-type') ? document.getElementById('filter-gallery-type').value : 'all';
+
+        let displayList = items;
+        if (filter === 'photo') {
+          displayList = items.filter(x => x.type === 'photo');
+        } else if (filter === 'video') {
+          displayList = items.filter(x => x.type === 'video');
+        }
+
+        if (!displayList.length) {
+          grid.innerHTML = '<p style="padding: 2.5rem; color: var(--color-text-muted); text-align: center; grid-column: 1/-1;">No media items found for this selection.</p>';
+          return;
+        }
+
+        grid.innerHTML = displayList.map(item => {
+          const isVideo = item.type === 'video';
+          const isDirectVideo = isVideo && (item.url.endsWith('.mp4') || item.url.endsWith('.webm') || item.url.endsWith('.mov') || item.url.includes('assets/uploads/'));
+
+          let mediaHtml = '';
+          if (isVideo && isDirectVideo) {
+            mediaHtml = `<video src="${item.url}" controls preload="metadata" style="width:100%; height:100%; object-fit:cover;"></video>`;
+          } else if (isVideo) {
+            mediaHtml = `
+              <div style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#180308; color:var(--color-gold);">
+                <div style="font-size:2.5rem; margin-bottom:0.25rem;">🎬</div>
+                <span style="font-size:0.8rem; color:var(--color-gold-light);">Video Link</span>
+              </div>
+            `;
+          } else {
+            mediaHtml = `<img src="${item.url}" alt="${escapeHtml(item.title)}" style="width:100%; height:100%; object-fit:cover;">`;
+          }
+
+          return `
+            <div class="gallery-admin-card" data-id="${item.id}">
+              <div class="gallery-thumb-wrapper" style="position:relative; aspect-ratio:4/3; background:#100204; overflow:hidden;">
+                <span class="type-badge" style="position:absolute; top:0.5rem; left:0.5rem; z-index:2; padding:0.2rem 0.55rem; border-radius:3px; font-size:0.7rem; font-weight:700; text-transform:uppercase; background:${isVideo ? 'rgba(230,57,70,0.88)' : 'rgba(212,175,55,0.88)'}; color:#fff;">
+                  ${isVideo ? '🎬 VIDEO' : '📸 PHOTO'}
+                </span>
+                ${mediaHtml}
+              </div>
+              <div class="gallery-card-details" style="padding:1rem;">
+                <h4 style="font-family:var(--font-display); font-size:1.15rem; color:var(--color-gold-light); margin-bottom:0.25rem;">${escapeHtml(item.title)}</h4>
+                <p style="font-size:0.85rem; color:var(--color-gold-warm); font-weight:600;">${escapeHtml(item.category)}</p>
+                <p style="font-size:0.75rem; color:var(--color-text-faint); margin-top:0.35rem; word-break:break-all;">${escapeHtml(item.url)}</p>
+                <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+                  <button type="button" class="btn btn-outline" style="flex:1; padding:0.3rem 0.5rem; font-size:0.8rem;" onclick="editGallery(${item.id})">Edit</button>
+                  <button type="button" class="btn btn-danger" style="flex:1; padding:0.3rem 0.5rem; font-size:0.8rem;" onclick="deleteGallery(${item.id})">Delete</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Filter gallery type dropdown
+      const filterGalleryType = document.getElementById('filter-gallery-type');
+      if (filterGalleryType) {
+        filterGalleryType.addEventListener('change', () => {
+          renderGalleryGrid(allGallery);
+        });
+      }
+
+      // Video mode buttons (upload file vs paste URL)
+      let currentVideoMode = 'file';
+      const btnVideoModeFile = document.getElementById('btn-video-mode-file');
+      const btnVideoModeUrl = document.getElementById('btn-video-mode-url');
+      const videoFileSubgroup = document.getElementById('video-file-subgroup');
+      const videoUrlSubgroup = document.getElementById('video-url-subgroup');
+
+      if (btnVideoModeFile && btnVideoModeUrl) {
+        btnVideoModeFile.addEventListener('click', () => {
+          currentVideoMode = 'file';
+          btnVideoModeFile.className = 'btn btn-gold';
+          btnVideoModeUrl.className = 'btn btn-outline';
+          videoFileSubgroup.style.display = 'block';
+          videoUrlSubgroup.style.display = 'none';
+        });
+
+        btnVideoModeUrl.addEventListener('click', () => {
+          currentVideoMode = 'url';
+          btnVideoModeUrl.className = 'btn btn-gold';
+          btnVideoModeFile.className = 'btn btn-outline';
+          videoFileSubgroup.style.display = 'none';
+          videoUrlSubgroup.style.display = 'block';
+        });
+      }
+
+      // Photo device picker preview
+      const modalGalleryFile = document.getElementById('modal-gallery-file');
+      if (modalGalleryFile) {
+        modalGalleryFile.addEventListener('change', function() {
+          const file = this.files[0];
+          if (!file) return;
+          const label = document.getElementById('gallery-file-name');
+          if (label) label.textContent = '📎 Selected: ' + file.name;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const preview = document.getElementById('gallery-img-preview');
+            if (preview) { preview.src = ev.target.result; preview.style.display = 'block'; }
+            const placeholder = document.getElementById('gallery-upload-placeholder');
+            if (placeholder) placeholder.style.display = 'none';
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // Video device picker preview
+      const modalGalleryVideoFile = document.getElementById('modal-gallery-video-file');
+      if (modalGalleryVideoFile) {
+        modalGalleryVideoFile.addEventListener('change', function() {
+          const file = this.files[0];
+          if (!file) return;
+          const label = document.getElementById('gallery-video-file-name');
+          if (label) label.textContent = '🎬 Selected: ' + file.name;
+          const preview = document.getElementById('gallery-video-preview');
+          const placeholder = document.getElementById('gallery-video-placeholder');
+          if (preview) {
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = 'block';
+          }
+          if (placeholder) placeholder.style.display = 'none';
+        });
+      }
+
+      // Add Gallery Item Modal
+      document.getElementById('btn-add-gallery').addEventListener('click', () => {
+        document.getElementById('gallery-edit-id').value = '';
+        document.getElementById('gallery-current-url').value = '';
+        document.getElementById('gallery-modal-title').textContent = 'Upload Media from Device';
+        document.getElementById('modal-gallery-type').value = 'photo';
+        document.getElementById('modal-gallery-title').value = '';
+        document.getElementById('modal-gallery-category').value = 'Wedding';
+        if (modalGalleryFile) modalGalleryFile.value = '';
+        if (modalGalleryVideoFile) modalGalleryVideoFile.value = '';
+        document.getElementById('modal-gallery-video-url').value = '';
+        const fLabel = document.getElementById('gallery-file-name');
+        if (fLabel) fLabel.textContent = '';
+        const vLabel = document.getElementById('gallery-video-file-name');
+        if (vLabel) vLabel.textContent = '';
+        const imgPrev = document.getElementById('gallery-img-preview');
+        if (imgPrev) { imgPrev.src = ''; imgPrev.style.display = 'none'; }
+        const vidPrev = document.getElementById('gallery-video-preview');
+        if (vidPrev) { vidPrev.src = ''; vidPrev.style.display = 'none'; }
+        const pPlaceholder = document.getElementById('gallery-upload-placeholder');
+        if (pPlaceholder) pPlaceholder.style.display = 'block';
+        const vPlaceholder = document.getElementById('gallery-video-placeholder');
+        if (vPlaceholder) vPlaceholder.style.display = 'block';
+        galleryToggleMediaType('photo');
+        document.getElementById('gallery-modal').removeAttribute('hidden');
+      });
+
+      // Toggle photo vs video sections
+      function galleryToggleMediaType(type) {
+        const pg = document.getElementById('gallery-photo-group');
+        const vg = document.getElementById('gallery-video-group');
+        if (type === 'photo') {
+          pg.style.display = 'block';
+          vg.style.display = 'none';
+        } else {
+          pg.style.display = 'none';
+          vg.style.display = 'block';
+        }
+      }
+
+      document.getElementById('modal-gallery-type').addEventListener('change', function() {
+        galleryToggleMediaType(this.value);
+      });
+
+      // Edit Gallery
+      window.editGallery = function(id) {
+        const item = allGallery.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById('gallery-edit-id').value = item.id;
+        document.getElementById('gallery-current-url').value = item.url;
+        document.getElementById('gallery-modal-title').textContent = 'Edit Media: ' + item.title;
+        document.getElementById('modal-gallery-type').value = item.type;
+        document.getElementById('modal-gallery-title').value = item.title;
+        document.getElementById('modal-gallery-category').value = item.category;
+        if (modalGalleryFile) modalGalleryFile.value = '';
+        if (modalGalleryVideoFile) modalGalleryVideoFile.value = '';
+        const fLabel = document.getElementById('gallery-file-name');
+        if (fLabel) fLabel.textContent = '';
+        const vLabel = document.getElementById('gallery-video-file-name');
+        if (vLabel) vLabel.textContent = '';
+
+        if (item.type === 'photo') {
+          galleryToggleMediaType('photo');
+          const preview = document.getElementById('gallery-img-preview');
+          if (preview) { preview.src = item.url; preview.style.display = 'block'; }
+          const placeholder = document.getElementById('gallery-upload-placeholder');
+          if (placeholder) placeholder.style.display = 'none';
+        } else {
+          galleryToggleMediaType('video');
+          if (item.url.startsWith('http') && !item.url.includes('assets/uploads/')) {
+            // URL mode
+            if (btnVideoModeUrl) btnVideoModeUrl.click();
+            document.getElementById('modal-gallery-video-url').value = item.url;
+          } else {
+            // Direct video file
+            if (btnVideoModeFile) btnVideoModeFile.click();
+            const vidPrev = document.getElementById('gallery-video-preview');
+            if (vidPrev) { vidPrev.src = item.url; vidPrev.style.display = 'block'; }
+            const placeholder = document.getElementById('gallery-video-placeholder');
+            if (placeholder) placeholder.style.display = 'none';
+          }
+        }
+        document.getElementById('gallery-modal').removeAttribute('hidden');
+      };
+
+      // Delete Gallery
+      window.deleteGallery = async function(id) {
+        if (!confirm('Are you sure you want to remove this media item?')) return;
+        try {
+          const res = await fetch(`/api/admin/gallery/${id}`, { method: 'DELETE' });
+          if (res.ok) {
+            showToast('Media item deleted.');
+            loadGallery();
+          }
+        } catch (e) {
+          showToast('Failed to delete media item.');
+        }
+      };
+
+      // Save Gallery Form (Photos & Videos from Device or Link)
+      document.getElementById('gallery-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const saveBtn = document.getElementById('gallery-save-btn');
+        const editId = document.getElementById('gallery-edit-id').value;
+        const currentUrl = document.getElementById('gallery-current-url').value;
+        const mediaType = document.getElementById('modal-gallery-type').value;
+
+        let finalUrl = currentUrl;
+
+        try {
+          if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Processing Media...'; }
+
+          if (mediaType === 'photo') {
+            if (modalGalleryFile && modalGalleryFile.files.length > 0) {
+              const file = modalGalleryFile.files[0];
+              const base64Data = await readFileAsDataURL(file);
+              const upRes = await fetch('/api/admin/upload', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ file_data: base64Data, filename: file.name })
+              });
+              const upData = await upRes.json();
+              if (upData.success && upData.url) {
+                finalUrl = upData.url;
+              } else {
+                alert(upData.error || 'Photo upload failed.');
+                return;
+              }
+            } else if (!finalUrl) {
+              alert('Please select a photo to upload from your device.');
+              return;
+            }
+          } else {
+            // Video handling
+            if (currentVideoMode === 'file' && modalGalleryVideoFile && modalGalleryVideoFile.files.length > 0) {
+              const file = modalGalleryVideoFile.files[0];
+              const base64Data = await readFileAsDataURL(file);
+              const upRes = await fetch('/api/admin/upload', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ file_data: base64Data, filename: file.name })
+              });
+              const upData = await upRes.json();
+              if (upData.success && upData.url) {
+                finalUrl = upData.url;
+              } else {
+                alert(upData.error || 'Video upload failed.');
+                return;
+              }
+            } else if (currentVideoMode === 'url') {
+              const vUrl = document.getElementById('modal-gallery-video-url').value.trim();
+              if (!vUrl) { alert('Please enter a video URL.'); return; }
+              finalUrl = vUrl;
+            } else if (!finalUrl) {
+              alert('Please choose a video file to upload or enter a video link.');
+              return;
+            }
+          }
+
+          const payload = {
+            type: mediaType,
+            title: document.getElementById('modal-gallery-title').value.trim(),
+            category: document.getElementById('modal-gallery-category').value.trim(),
+            url: finalUrl
+          };
+
+          let res;
+          if (editId) {
+            res = await fetch(`/api/admin/gallery/${editId}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+          } else {
+            res = await fetch('/api/admin/gallery', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+          }
+
+          if (res.ok) {
+            showToast(editId ? 'Media updated successfully!' : 'Media added to gallery!');
+            document.getElementById('gallery-modal').setAttribute('hidden', '');
+            loadGallery();
+          } else {
+            showToast('Failed to save media.');
+          }
+        } catch (err) {
+          showToast('Error saving media item.');
+        } finally {
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Media'; }
+        }
+      });
+
+      // Helper function to read file as Data URL
+      function readFileAsDataURL(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.onerror = (e) => reject(e);
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. SERVICE IMAGES MANAGER (Quick Grid)
       // -----------------------------------------------------------------------
       function renderServiceImagesGrid(services) {
         const grid = document.getElementById('service-images-grid');
@@ -1243,7 +1959,6 @@
         const file = input.files[0];
         if (!file) return;
 
-        // Validation
         const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'svg'];
         const ext = file.name.split('.').pop().toLowerCase();
         if (!allowedExtensions.includes(ext)) {
@@ -1252,8 +1967,8 @@
           return;
         }
 
-        if (file.size > 10 * 1024 * 1024) {
-          alert('File is too large! Maximum allowed size is 10MB.');
+        if (file.size > 15 * 1024 * 1024) {
+          alert('File is too large! Maximum allowed size is 15MB.');
           input.value = '';
           return;
         }
@@ -1261,12 +1976,11 @@
         const reader = new FileReader();
         reader.onload = async (e) => {
           const base64Data = e.target.result;
-          // Live preview immediately
           const previewImg = document.getElementById(`img-preview-${serviceId}`);
           if (previewImg) previewImg.src = base64Data;
 
           try {
-            showToast('Uploading and optimizing image...');
+            showToast('Uploading and optimizing image from device...');
             const res = await fetch(`/api/admin/services/${serviceId}/image`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -1291,249 +2005,7 @@
       };
 
       // -----------------------------------------------------------------------
-      // 3. GALLERY MANAGER (file-upload + video-URL, no manual path entry)
-      // -----------------------------------------------------------------------
-      let allGallery = [];
-
-      async function loadGallery() {
-        try {
-          const res = await fetch('/api/admin/gallery');
-          const data = await res.json();
-          if (data.success) {
-            allGallery = data.gallery;
-            renderGalleryGrid(allGallery);
-            document.getElementById('counter-gallery').textContent = allGallery.length;
-          }
-        } catch (e) {
-          console.error('Error loading gallery:', e);
-        }
-      }
-
-      function renderGalleryGrid(items) {
-        const grid = document.getElementById('gallery-admin-grid');
-        if (!items.length) {
-          grid.innerHTML = '<p style="padding: 2rem; color: var(--color-text-muted);">No gallery items yet.</p>';
-          return;
-        }
-
-        grid.innerHTML = items.map(item => `
-          <div class="gallery-admin-card">
-            <div class="gallery-thumb-wrapper">
-              <span class="type-badge">${item.type}</span>
-              ${item.type === 'video' ? 
-                `<img src="assets/frames/garland-exchange/ezgif-frame-001.jpg" alt="${escapeHtml(item.title)}">` : 
-                `<img src="${item.url}" alt="${escapeHtml(item.title)}">`
-              }
-            </div>
-            <div class="gallery-card-details">
-              <h4 style="font-family: var(--font-display); font-size: 1.15rem; color: var(--color-gold-light); margin-bottom: 0.25rem;">
-                ${escapeHtml(item.title)}
-              </h4>
-              <p style="font-size: 0.8rem; color: var(--color-gold-warm); margin-bottom: 0.5rem;">
-                Category: ${escapeHtml(item.category)}
-              </p>
-              <p style="font-size: 0.75rem; color: var(--color-text-faint); word-break: break-all; margin-bottom: 0.75rem;">
-                ${escapeHtml(item.url)}
-              </p>
-              <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-                <button type="button" class="btn btn-outline" style="padding: 0.35rem 0.65rem;" onclick="editGallery(${item.id})">Edit</button>
-                <button type="button" class="btn btn-danger" style="padding: 0.35rem 0.65rem;" onclick="deleteGallery(${item.id})">Delete</button>
-              </div>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      // Add Gallery Item Modal
-      document.getElementById('btn-add-gallery').addEventListener('click', () => {
-        document.getElementById('gallery-edit-id').value = '';
-        document.getElementById('gallery-current-url').value = '';
-        document.getElementById('gallery-modal-title').textContent = 'Add Gallery Media';
-        document.getElementById('modal-gallery-type').value = 'photo';
-        document.getElementById('modal-gallery-title').value = '';
-        document.getElementById('modal-gallery-category').value = 'Wedding';
-        document.getElementById('modal-gallery-file').value = '';
-        document.getElementById('modal-gallery-video-url').value = '';
-        document.getElementById('gallery-file-name').textContent = '';
-        const preview = document.getElementById('gallery-img-preview');
-        preview.src = ''; preview.style.display = 'none';
-        document.getElementById('gallery-upload-placeholder').style.display = '';
-        galleryToggleMediaType('photo');
-        document.getElementById('gallery-modal').removeAttribute('hidden');
-      });
-
-      // Helper: toggle photo vs video sections
-      function galleryToggleMediaType(type) {
-        const pg = document.getElementById('gallery-photo-group');
-        const vg = document.getElementById('gallery-video-group');
-        const vu = document.getElementById('modal-gallery-video-url');
-        if (type === 'photo') {
-          pg.style.display = '';
-          vg.style.display = 'none';
-          vu.removeAttribute('required');
-        } else {
-          pg.style.display = 'none';
-          vg.style.display = '';
-          vu.setAttribute('required', '');
-        }
-      }
-
-      document.getElementById('modal-gallery-type').addEventListener('change', function() {
-        galleryToggleMediaType(this.value);
-      });
-
-      // File picker → show preview
-      document.getElementById('modal-gallery-file').addEventListener('change', function() {
-        const file = this.files[0];
-        if (!file) return;
-        document.getElementById('gallery-file-name').textContent = '📎 ' + file.name;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const preview = document.getElementById('gallery-img-preview');
-          preview.src = ev.target.result;
-          preview.style.display = 'block';
-          document.getElementById('gallery-upload-placeholder').style.display = 'none';
-        };
-        reader.readAsDataURL(file);
-      });
-
-      // Edit Gallery
-      window.editGallery = function(id) {
-        const item = allGallery.find(x => x.id === id);
-        if (!item) return;
-        document.getElementById('gallery-edit-id').value = item.id;
-        document.getElementById('gallery-current-url').value = item.url;
-        document.getElementById('gallery-modal-title').textContent = 'Edit: ' + item.title;
-        document.getElementById('modal-gallery-type').value = item.type;
-        document.getElementById('modal-gallery-title').value = item.title;
-        document.getElementById('modal-gallery-category').value = item.category;
-        document.getElementById('modal-gallery-file').value = '';
-        document.getElementById('gallery-file-name').textContent = '';
-
-        if (item.type === 'photo') {
-          galleryToggleMediaType('photo');
-          const preview = document.getElementById('gallery-img-preview');
-          preview.src = item.url;
-          preview.style.display = 'block';
-          document.getElementById('gallery-upload-placeholder').style.display = 'none';
-          document.getElementById('modal-gallery-video-url').value = '';
-        } else {
-          galleryToggleMediaType('video');
-          document.getElementById('modal-gallery-video-url').value = item.url;
-          document.getElementById('gallery-img-preview').style.display = 'none';
-          document.getElementById('gallery-upload-placeholder').style.display = '';
-        }
-        document.getElementById('gallery-modal').removeAttribute('hidden');
-      };
-
-      // Delete Gallery
-      window.deleteGallery = async function(id) {
-        if (!confirm('Are you sure you want to remove this gallery item?')) return;
-        try {
-          const res = await fetch(`/api/admin/gallery/${id}`, { method: 'DELETE' });
-          if (res.ok) {
-            showToast('Gallery item deleted.');
-            loadGallery();
-          }
-        } catch (e) {
-          showToast('Failed to delete gallery item.');
-        }
-      };
-
-      // Save Gallery Form — file upload for photos, URL for videos
-      document.getElementById('gallery-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const saveBtn = document.getElementById('gallery-save-btn');
-        const editId = document.getElementById('gallery-edit-id').value;
-        const currentUrl = document.getElementById('gallery-current-url').value;
-        const mediaType = document.getElementById('modal-gallery-type').value;
-        const fileInput = document.getElementById('modal-gallery-file');
-
-        if (mediaType === 'video') {
-          // Video: use embed URL directly
-          const videoUrl = document.getElementById('modal-gallery-video-url').value.trim();
-          if (!videoUrl) { alert('Please enter a video embed URL.'); return; }
-          submitGalleryPayload(editId, videoUrl);
-        } else {
-          // Photo: upload file if selected, else keep existing URL (edit mode)
-          if (fileInput.files.length > 0) {
-            const file = fileInput.files[0];
-            saveBtn.disabled = true;
-            saveBtn.textContent = 'Uploading...';
-            const reader = new FileReader();
-            reader.onload = async (event) => {
-              try {
-                const upRes = await fetch('/api/admin/gallery/upload', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ file_data: event.target.result, filename: file.name })
-                });
-                const upData = await upRes.json();
-                if (upData.success) {
-                  submitGalleryPayload(editId, upData.url);
-                } else {
-                  alert(upData.error || 'Upload failed.');
-                }
-              } catch (err) {
-                alert('Upload failed due to network error.');
-              } finally {
-                saveBtn.disabled = false;
-                saveBtn.textContent = 'Save Media';
-              }
-            };
-            reader.readAsDataURL(file);
-          } else if (editId && currentUrl) {
-            // Editing with no new file — keep existing URL
-            submitGalleryPayload(editId, currentUrl);
-          } else {
-            alert('Please select an image to upload.');
-          }
-        }
-      });
-
-      async function submitGalleryPayload(editId, mediaUrl) {
-        if (!mediaUrl) {
-          alert('No media URL resolved. Please select a file or enter a URL.');
-          return;
-        }
-
-        const payload = {
-          type: document.getElementById('modal-gallery-type').value,
-          title: document.getElementById('modal-gallery-title').value.trim(),
-          category: document.getElementById('modal-gallery-category').value.trim(),
-          url: mediaUrl
-        };
-
-        try {
-          let res;
-          if (editId) {
-            res = await fetch(`/api/admin/gallery/${editId}`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
-          } else {
-            res = await fetch('/api/admin/gallery', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
-          }
-
-          if (res.ok) {
-            showToast(editId ? 'Gallery item updated!' : 'Gallery item added!');
-            document.getElementById('gallery-modal').setAttribute('hidden', '');
-            const saveBtn = document.getElementById('gallery-save-btn');
-            if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Media'; }
-            loadGallery();
-          }
-        } catch (err) {
-          showToast('Error saving gallery item.');
-        }
-      }
-
-      // -----------------------------------------------------------------------
-      // 4. ENQUIRIES MANAGER
+      // 5. ENQUIRIES MANAGER
       // -----------------------------------------------------------------------
       let allEnquiries = [];
 
@@ -1648,6 +2120,7 @@
 
       // Initial Data Load
       loadServices();
+      loadLocations();
       loadGallery();
       loadEnquiries();
 

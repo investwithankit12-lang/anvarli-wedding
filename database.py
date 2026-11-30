@@ -94,12 +94,25 @@ def init_db():
     )
     """)
 
+    # 7. Locations & Service Districts
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS locations (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        subtitle TEXT DEFAULT '',
+        description TEXT DEFAULT '',
+        is_active INTEGER DEFAULT 1,
+        display_order INTEGER DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """)
+
     conn.commit()
 
     # Seed Admin User if not exists
     cur.execute("SELECT id FROM admin_users WHERE username = ?", ("Anvarli12",))
     if not cur.fetchone():
-        # Store password hashed using bcrypt — never in plaintext!
         raw_pw = b"Anvarli12@"
         hashed = bcrypt.hashpw(raw_pw, bcrypt.gensalt()).decode("utf-8")
         cur.execute(
@@ -108,6 +121,39 @@ def init_db():
         )
         conn.commit()
         print("[DB] Admin user 'Anvarli12' seeded with bcrypt hash.")
+
+    cur.execute("SELECT id FROM admin_users WHERE username = ?", ("occasios",))
+    if not cur.fetchone():
+        raw_pw = b"Occasios2026@"
+        hashed = bcrypt.hashpw(raw_pw, bcrypt.gensalt()).decode("utf-8")
+        cur.execute(
+            "INSERT INTO admin_users (username, password_hash, created_at) VALUES (?, ?, datetime('now'))",
+            ("occasios", hashed)
+        )
+        conn.commit()
+        print("[DB] Admin user 'occasios' seeded with bcrypt hash.")
+
+    # Seed Service Locations if empty
+    cur.execute("SELECT COUNT(*) AS cnt FROM locations")
+    if cur.fetchone()["cnt"] == 0:
+        seed_locations = [
+            ("Greater Kolkata", "Central Kolkata, Salt Lake, New Town, Alipore & Ballygunge", "Headquarters and flagship heritage banquets, five-star hotel ballrooms, and luxury residences.", 1, 1),
+            ("Howrah & Hooghly", "Riverfront & Heritage Banquets", "Turnkey catering, riverside mandap decor, and historic estate celebrations.", 1, 2),
+            ("North & South 24 Parganas", "Suburban Gardens & Resort Venues", "Sprawling lawn weddings, farmhouse celebrations, and Gaye Holud pavilions.", 1, 3),
+            ("Durgapur & Asansol (Paschim Bardhaman)", "Grand Lawn & Industrial Hub Celebrations", "Complete logistics, sound, stage production, and celebrity artist coordination.", 1, 4),
+            ("Purba Bardhaman", "Cultural & Traditional Wedding Styling", "Traditional biye ceremonies, authentic Bengali catering, and shehnai performers.", 1, 5),
+            ("Nadia & Murshidabad", "Historic River Estates & Zamindar Bari Decor", "Regal nawabi and zamindar heritage styling along the Bhagirathi river.", 1, 6),
+            ("Siliguri & North Bengal", "Tea Gardens & Destination Hill Weddings", "Destination wedding coordination, cool-climate floral arrangements, and mountain resort logistics.", 1, 7),
+            ("Midnapore (Purba & Paschim Medinipur)", "Coastal & Heritage Celebrations", "Beachfront receptions, Digha destination events, and grand family celebrations.", 1, 8)
+        ]
+        now = time.strftime("%Y-%m-%d %H:%M:%S")
+        for name, sub, desc, act, ordr in seed_locations:
+            cur.execute("""
+            INSERT INTO locations (name, subtitle, description, is_active, display_order, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, (name, sub, desc, act, ordr, now, now))
+        conn.commit()
+        print("[DB] 8 Service Locations seeded.")
 
     # Seed 17 Service Categories if table is empty
     cur.execute("SELECT COUNT(*) AS cnt FROM services")
@@ -531,6 +577,52 @@ def delete_enquiry(enquiry_id):
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("DELETE FROM enquiries WHERE id = ?", (enquiry_id,))
+    conn.commit()
+    conn.close()
+
+# -----------------------------------------------------------------------------
+# Locations CRUD
+# -----------------------------------------------------------------------------
+def get_all_locations(active_only=False):
+    conn = get_connection()
+    cur = conn.cursor()
+    if active_only:
+        cur.execute("SELECT * FROM locations WHERE is_active = 1 ORDER BY display_order ASC, id ASC")
+    else:
+        cur.execute("SELECT * FROM locations ORDER BY display_order ASC, id ASC")
+    rows = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return rows
+
+def add_location(name, subtitle="", description="", is_active=1, display_order=0):
+    now = time.strftime("%Y-%m-%d %H:%M:%S")
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+    INSERT INTO locations (name, subtitle, description, is_active, display_order, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, (name, subtitle, description, 1 if is_active else 0, display_order, now, now))
+    new_id = cur.lastrowid
+    conn.commit()
+    conn.close()
+    return new_id
+
+def update_location(loc_id, name, subtitle="", description="", is_active=1, display_order=0):
+    now = time.strftime("%Y-%m-%d %H:%M:%S")
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+    UPDATE locations
+    SET name = ?, subtitle = ?, description = ?, is_active = ?, display_order = ?, updated_at = ?
+    WHERE id = ?
+    """, (name, subtitle, description, 1 if is_active else 0, display_order, now, loc_id))
+    conn.commit()
+    conn.close()
+
+def delete_location(loc_id):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM locations WHERE id = ?", (loc_id,))
     conn.commit()
     conn.close()
 

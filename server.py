@@ -130,6 +130,12 @@ class AnvarliRequestHandler(http.server.BaseHTTPRequestHandler):
             self.send_json({"success": True, "gallery": gallery})
             return
 
+        # 2b. Public API: Locations
+        if path == "/api/locations":
+            locations = database.get_all_locations(active_only=True)
+            self.send_json({"success": True, "locations": locations})
+            return
+
         # 3. Admin Authentication Check
         if path == "/api/admin/me":
             user = self.require_auth()
@@ -146,6 +152,15 @@ class AnvarliRequestHandler(http.server.BaseHTTPRequestHandler):
                 return
             services = database.get_all_services()
             self.send_json({"success": True, "services": services})
+            return
+
+        # 4b. Admin API: Get Locations
+        if path == "/api/admin/locations":
+            if not self.require_auth():
+                self.send_error_json("Unauthorized", 401)
+                return
+            locations = database.get_all_locations(active_only=False)
+            self.send_json({"success": True, "locations": locations})
             return
 
         # 5. Admin API: Get Gallery
@@ -388,8 +403,8 @@ class AnvarliRequestHandler(http.server.BaseHTTPRequestHandler):
             raw_b64 = body["file_data"]
             filename = body.get("filename", "gallery_upload.jpg")
             ext = os.path.splitext(filename)[1].lower()
-            if ext not in [".jpg", ".jpeg", ".png", ".webp", ".svg", ".mp4"]:
-                self.send_error_json("Invalid format. Allowed: JPG, PNG, WEBP, SVG, MP4.", 400)
+            if ext not in [".jpg", ".jpeg", ".png", ".webp", ".svg", ".mp4", ".webm", ".mov", ".mkv"]:
+                self.send_error_json("Invalid format. Allowed: JPG, PNG, WEBP, SVG, MP4, WEBM, MOV.", 400)
                 return
 
             if "," in raw_b64:
@@ -397,8 +412,8 @@ class AnvarliRequestHandler(http.server.BaseHTTPRequestHandler):
 
             try:
                 file_bytes = base64.b64decode(raw_b64)
-                if len(file_bytes) > 25 * 1024 * 1024:  # 25MB limit
-                    self.send_error_json("File exceeds maximum 25MB limit.", 400)
+                if len(file_bytes) > 50 * 1024 * 1024:  # 50MB limit
+                    self.send_error_json("File exceeds maximum 50MB limit.", 400)
                     return
 
                 new_fn = f"gallery_{int(time.time())}_{uuid.uuid4().hex[:6]}{ext}"
@@ -408,6 +423,63 @@ class AnvarliRequestHandler(http.server.BaseHTTPRequestHandler):
 
                 rel_url = f"assets/uploads/{new_fn}"
                 self.send_json({"success": True, "url": rel_url})
+            except Exception as e:
+                self.send_error_json(f"Upload failed: {str(e)}", 500)
+            return
+
+        # 8. Admin API: Add Location
+        if path == "/api/admin/locations":
+            body = self.read_json_body()
+            if not body or not body.get("name"):
+                self.send_error_json("Location name is required.", 400)
+                return
+
+            name = str(body["name"]).strip()
+            subtitle = str(body.get("subtitle", "")).strip()
+            description = str(body.get("description", "")).strip()
+            is_active = 1 if body.get("is_active", 1) else 0
+            display_order = int(body.get("display_order", 0))
+
+            new_id = database.add_location(name, subtitle, description, is_active, display_order)
+            self.send_json({"success": True, "id": new_id, "message": "Location added successfully."})
+            return
+
+        # 9. Admin API: General Device Media Upload (Photos & Videos)
+        if path == "/api/admin/upload":
+            body = self.read_json_body()
+            if not body or "file_data" not in body:
+                self.send_error_json("Missing file_data payload.", 400)
+                return
+
+            raw_b64 = body["file_data"]
+            filename = body.get("filename", "upload.jpg")
+            ext = os.path.splitext(filename)[1].lower()
+            photo_exts = [".jpg", ".jpeg", ".png", ".webp", ".svg", ".gif"]
+            video_exts = [".mp4", ".webm", ".mov", ".mkv"]
+
+            if ext not in photo_exts and ext not in video_exts:
+                self.send_error_json("Invalid file format. Allowed: JPG, PNG, WEBP, SVG, MP4, WEBM, MOV.", 400)
+                return
+
+            if "," in raw_b64:
+                raw_b64 = raw_b64.split(",", 1)[1]
+
+            try:
+                file_bytes = base64.b64decode(raw_b64)
+                max_size = 60 * 1024 * 1024 if ext in video_exts else 15 * 1024 * 1024
+                if len(file_bytes) > max_size:
+                    self.send_error_json(f"File exceeds maximum allowed size ({'60MB' if ext in video_exts else '15MB'}).", 400)
+                    return
+
+                media_type = "video" if ext in video_exts else "photo"
+                prefix = "vid" if media_type == "video" else "img"
+                new_fn = f"{prefix}_{int(time.time())}_{uuid.uuid4().hex[:6]}{ext}"
+                dest_path = os.path.join(BASE_DIR, "assets", "uploads", new_fn)
+                with open(dest_path, "wb") as f:
+                    f.write(file_bytes)
+
+                rel_url = f"assets/uploads/{new_fn}"
+                self.send_json({"success": True, "url": rel_url, "filename": new_fn, "type": media_type})
             except Exception as e:
                 self.send_error_json(f"Upload failed: {str(e)}", 500)
             return
@@ -475,6 +547,24 @@ class AnvarliRequestHandler(http.server.BaseHTTPRequestHandler):
             self.send_json({"success": True, "message": "Enquiry status updated."})
             return
 
+        # 4. Update Location
+        if path.startswith("/api/admin/locations/"):
+            loc_id = int(path.strip("/").split("/")[3])
+            body = self.read_json_body()
+            if not body or not body.get("name"):
+                self.send_error_json("Location name is required.", 400)
+                return
+
+            name = str(body["name"]).strip()
+            subtitle = str(body.get("subtitle", "")).strip()
+            description = str(body.get("description", "")).strip()
+            is_active = 1 if body.get("is_active", 1) else 0
+            display_order = int(body.get("display_order", 0))
+
+            database.update_location(loc_id, name, subtitle, description, is_active, display_order)
+            self.send_json({"success": True, "message": "Location updated."})
+            return
+
         self.send_error_json("Endpoint not found", 404)
 
     # -------------------------------------------------------------------------
@@ -505,6 +595,13 @@ class AnvarliRequestHandler(http.server.BaseHTTPRequestHandler):
             enquiry_id = int(path.strip("/").split("/")[3])
             database.delete_enquiry(enquiry_id)
             self.send_json({"success": True, "message": "Enquiry deleted."})
+            return
+
+        # 4. Delete Location
+        if path.startswith("/api/admin/locations/"):
+            loc_id = int(path.strip("/").split("/")[3])
+            database.delete_location(loc_id)
+            self.send_json({"success": True, "message": "Location deleted."})
             return
 
         self.send_error_json("Endpoint not found", 404)

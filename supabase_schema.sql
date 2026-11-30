@@ -64,6 +64,18 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   success      INTEGER NOT NULL DEFAULT 0
 );
 
+-- 7. Locations
+CREATE TABLE IF NOT EXISTS locations (
+  id            SERIAL PRIMARY KEY,
+  name          TEXT NOT NULL,
+  subtitle      TEXT DEFAULT '',
+  description   TEXT DEFAULT '',
+  is_active     INTEGER NOT NULL DEFAULT 1,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at    TIMESTAMPTZ DEFAULT NOW(),
+  updated_at    TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- ============================================================
 -- Disable Row-Level Security for all tables
 -- (The service role key used server-side bypasses RLS anyway,
@@ -75,6 +87,7 @@ ALTER TABLE gallery_items DISABLE ROW LEVEL SECURITY;
 ALTER TABLE enquiries     DISABLE ROW LEVEL SECURITY;
 ALTER TABLE sessions      DISABLE ROW LEVEL SECURITY;
 ALTER TABLE login_attempts DISABLE ROW LEVEL SECURITY;
+ALTER TABLE locations     DISABLE ROW LEVEL SECURITY;
 
 -- ============================================================
 -- Seed: 17 service categories

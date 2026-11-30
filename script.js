@@ -392,14 +392,36 @@
 
     const openLightbox = (card) => {
       previousActiveElement = document.activeElement;
-      const img = card.querySelector('.gallery-img');
+      const isVideo = card.dataset.type === 'video';
+      const directUrl = card.dataset.url;
+      const img = card.querySelector('.gallery-img, video');
       const title = card.querySelector('.gallery-item-title');
       const location = card.querySelector('.gallery-item-location');
 
-      if (!img) return;
+      const body = lightboxModal.querySelector('.lightbox-body');
+      const existingVideo = body ? body.querySelector('video.lightbox-video') : null;
+      if (existingVideo) existingVideo.remove();
 
-      lightboxImage.src = img.src;
-      lightboxImage.alt = img.alt || '';
+      if (isVideo && directUrl) {
+        lightboxImage.style.display = 'none';
+        const vid = document.createElement('video');
+        vid.className = 'lightbox-video';
+        vid.src = directUrl;
+        vid.controls = true;
+        vid.autoplay = true;
+        vid.style.maxWidth = '100%';
+        vid.style.maxHeight = '75vh';
+        vid.style.borderRadius = '8px';
+        vid.style.boxShadow = '0 8px 30px rgba(0,0,0,0.8)';
+        body.insertBefore(vid, lightboxCaption);
+      } else {
+        lightboxImage.style.display = 'block';
+        if (img) {
+          lightboxImage.src = directUrl || img.src;
+          lightboxImage.alt = (img.tagName === 'IMG' ? img.alt : (title ? title.textContent : ''));
+        }
+      }
+
       lightboxCaption.textContent = `${title ? title.textContent : ''} • ${location ? location.textContent : ''}`;
 
       lightboxModal.removeAttribute('hidden');
@@ -413,6 +435,12 @@
       lightboxModal.setAttribute('hidden', '');
       document.body.style.overflow = '';
       lightboxImage.src = '';
+      const body = lightboxModal.querySelector('.lightbox-body');
+      const existingVideo = body ? body.querySelector('video.lightbox-video') : null;
+      if (existingVideo) {
+        existingVideo.pause();
+        existingVideo.remove();
+      }
 
       if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
         previousActiveElement.focus();
@@ -623,9 +651,10 @@
   }
 
   // --------------------------------------------------------------------------
-  // 7. Live Data Synchronization from Server (Services & Gallery)
+  // 7. Live Data Synchronization from Server (Services, Locations & Gallery)
   // --------------------------------------------------------------------------
   async function syncServicesAndGallery() {
+    // 1. Services
     try {
       const res = await fetch('/api/services');
       if (res.ok) {
@@ -637,7 +666,7 @@
               <article class="service-card-item reveal-on-scroll" role="listitem">
                 <div class="service-card-media">
                   <picture>
-                    <img src="${s.image}" alt="${s.title}" class="service-card-img" loading="lazy" width="800" height="500">
+                    <img src="${s.image}" alt="${s.title}" class="service-card-img" loading="lazy" width="800" height="500" onerror="this.src='assets/gallery/mandap-decor.svg'">
                   </picture>
                   ${s.needs_image ? '<span class="service-needs-image-badge">NEEDS IMAGE</span>' : ''}
                 </div>
@@ -654,9 +683,67 @@
           }
         }
       }
-    } catch (e) {
-      // Static HTML markup remains active
-    }
+    } catch (e) {}
+
+    // 2. Locations
+    try {
+      const locRes = await fetch('/api/locations');
+      if (locRes.ok) {
+        const locData = await locRes.json();
+        if (locData.success && locData.locations && locData.locations.length) {
+          const distContainer = document.getElementById('districts-grid-container');
+          if (distContainer) {
+            distContainer.innerHTML = locData.locations.map(loc => `
+              <div class="district-badge" role="listitem" title="${loc.subtitle || ''}">${loc.name}</div>
+            `).join('');
+          }
+        }
+      }
+    } catch (e) {}
+
+    // 3. Gallery (Photos & Videos)
+    try {
+      const galRes = await fetch('/api/gallery');
+      if (galRes.ok) {
+        const galData = await galRes.json();
+        if (galData.success && galData.gallery && galData.gallery.length) {
+          const galContainer = document.getElementById('gallery-grid-container');
+          if (galContainer) {
+            galContainer.innerHTML = galData.gallery.map((item, idx) => {
+              const isVideo = item.type === 'video';
+              const mediaContent = isVideo ? `
+                <div class="gallery-media-wrapper" style="position:relative;">
+                  ${item.url.endsWith('.mp4') || item.url.endsWith('.webm') || item.url.includes('assets/uploads/') ?
+                    `<video src="${item.url}" muted playsinline loop onmouseover="this.play()" onmouseout="this.pause()" style="width:100%; height:100%; object-fit:cover;"></video>` :
+                    `<img src="assets/frames/garland-exchange/ezgif-frame-001.jpg" alt="${item.title}" class="gallery-img">`
+                  }
+                  <span class="gallery-overlay-badge" aria-hidden="true">🎬 Play Video</span>
+                </div>
+              ` : `
+                <div class="gallery-media-wrapper">
+                  <img src="${item.url}" alt="${item.title}" width="800" height="600" loading="lazy" class="gallery-img">
+                  <span class="gallery-overlay-badge" aria-hidden="true">View Celebration</span>
+                </div>
+              `;
+
+              return `
+                <figure class="gallery-item reveal-on-scroll" data-gallery-index="${idx}">
+                  <button type="button" class="gallery-card" data-type="${item.type}" data-url="${item.url}" data-title="${item.title}" data-category="${item.category}" aria-label="Enlarge view: ${item.title}">
+                    ${mediaContent}
+                    <figcaption class="gallery-caption">
+                      <h3 class="gallery-item-title">${item.title}</h3>
+                      <p class="gallery-item-location">${item.category}</p>
+                    </figcaption>
+                  </button>
+                </figure>
+              `;
+            }).join('');
+            initScrollReveals();
+            initGalleryLightbox();
+          }
+        }
+      }
+    } catch (e) {}
   }
 
   // --------------------------------------------------------------------------

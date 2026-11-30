@@ -194,6 +194,15 @@ class handler(BaseHTTPRequestHandler):
             self.send_json({"success": True, "gallery": rows})
             return
 
+        # Public: locations list
+        if path == "/api/locations":
+            try:
+                rows = sb.table("locations").select("*").eq("is_active", 1).order("display_order").execute().data
+                self.send_json({"success": True, "locations": rows})
+            except Exception:
+                self.send_json({"success": True, "locations": []})
+            return
+
         # Admin: check session
         if path == "/api/admin/me":
             username = self.require_auth()
@@ -216,6 +225,17 @@ class handler(BaseHTTPRequestHandler):
                 return self.err("Unauthorized", 401)
             rows = sb.table("gallery_items").select("*").order("id").execute().data
             self.send_json({"success": True, "gallery": rows})
+            return
+
+        # Admin: list locations
+        if path == "/api/admin/locations":
+            if not self.require_auth():
+                return self.err("Unauthorized", 401)
+            try:
+                rows = sb.table("locations").select("*").order("display_order").execute().data
+                self.send_json({"success": True, "locations": rows})
+            except Exception:
+                self.send_json({"success": True, "locations": []})
             return
 
         # Admin: enquiries (with optional search/status filter)
@@ -379,16 +399,55 @@ class handler(BaseHTTPRequestHandler):
                 raw = raw.split(",", 1)[1]
             fn = str(body.get("filename", "gallery.jpg"))
             ext = os.path.splitext(fn)[1].lower()
-            if ext not in [".jpg", ".jpeg", ".png", ".webp", ".mp4"]:
-                return self.err("Invalid format. Allowed: JPG, PNG, WEBP, MP4.", 400)
+            if ext not in [".jpg", ".jpeg", ".png", ".webp", ".mp4", ".webm", ".mov"]:
+                return self.err("Invalid format. Allowed: JPG, PNG, WEBP, MP4, WEBM, MOV.", 400)
             file_bytes = base64.b64decode(raw)
-            if len(file_bytes) > 25 * 1024 * 1024:
-                return self.err("File exceeds 25 MB limit.", 400)
+            if len(file_bytes) > 50 * 1024 * 1024:
+                return self.err("File exceeds 50 MB limit.", 400)
             mime = {"jpg": "image/jpeg", "jpeg": "image/jpeg",
                     "png": "image/png", "webp": "image/webp",
-                    "mp4": "video/mp4"}.get(ext.lstrip("."), "image/jpeg")
+                    "mp4": "video/mp4", "webm": "video/webm", "mov": "video/quicktime"}.get(ext.lstrip("."), "image/jpeg")
             pub_url = upload_to_storage(file_bytes, f"gallery{ext}", mime)
             return self.send_json({"success": True, "url": pub_url})
+
+        # Admin: add location
+        if path == "/api/admin/locations":
+            if not self.require_auth():
+                return self.err("Unauthorized", 401)
+            body = self.read_json()
+            if not body or not body.get("name"):
+                return self.err("Location name is required.", 400)
+            res = sb.table("locations").insert({
+                "name": str(body["name"]).strip(),
+                "subtitle": str(body.get("subtitle", "")).strip(),
+                "description": str(body.get("description", "")).strip(),
+                "is_active": 1 if body.get("is_active", 1) else 0,
+                "display_order": int(body.get("display_order", 0))
+            }).execute()
+            new_id = res.data[0]["id"] if res.data else None
+            return self.send_json({"success": True, "id": new_id, "message": "Location added."})
+
+        # Admin: general device media upload (photos & videos)
+        if path == "/api/admin/upload":
+            if not self.require_auth():
+                return self.err("Unauthorized", 401)
+            body = self.read_json()
+            if not body or "file_data" not in body:
+                return self.err("Missing file_data.", 400)
+            raw = body["file_data"]
+            if "," in raw:
+                raw = raw.split(",", 1)[1]
+            fn = str(body.get("filename", "upload.jpg"))
+            ext = os.path.splitext(fn)[1].lower()
+            allowed = [".jpg", ".jpeg", ".png", ".webp", ".svg", ".gif", ".mp4", ".webm", ".mov"]
+            if ext not in allowed:
+                return self.err("Invalid format.", 400)
+            file_bytes = base64.b64decode(raw)
+            mime = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png",
+                    "webp": "image/webp", "svg": "image/svg+xml", "mp4": "video/mp4",
+                    "webm": "video/webm", "mov": "video/quicktime"}.get(ext.lstrip("."), "application/octet-stream")
+            pub_url = upload_to_storage(file_bytes, fn, mime)
+            return self.send_json({"success": True, "url": pub_url, "filename": fn})
 
         self.err("Not found", 404)
 
@@ -444,6 +503,21 @@ class handler(BaseHTTPRequestHandler):
             sb.table("enquiries").update({"status": str(body.get("status", "New"))}).eq("id", enq_id).execute()
             return self.send_json({"success": True, "message": "Enquiry updated."})
 
+        # Update location
+        if path.startswith("/api/admin/locations/"):
+            loc_id = int(path.strip("/").split("/")[3])
+            body = self.read_json()
+            if not body or not body.get("name"):
+                return self.err("Location name is required.", 400)
+            sb.table("locations").update({
+                "name": str(body["name"]).strip(),
+                "subtitle": str(body.get("subtitle", "")).strip(),
+                "description": str(body.get("description", "")).strip(),
+                "is_active": 1 if body.get("is_active", 1) else 0,
+                "display_order": int(body.get("display_order", 0))
+            }).eq("id", loc_id).execute()
+            return self.send_json({"success": True, "message": "Location updated."})
+
         self.err("Not found", 404)
 
     # ---- DELETE ------------------------------------------------------------
@@ -467,5 +541,10 @@ class handler(BaseHTTPRequestHandler):
             enq_id = int(path.strip("/").split("/")[3])
             sb.table("enquiries").delete().eq("id", enq_id).execute()
             return self.send_json({"success": True, "message": "Enquiry deleted."})
+
+        if path.startswith("/api/admin/locations/"):
+            loc_id = int(path.strip("/").split("/")[3])
+            sb.table("locations").delete().eq("id", loc_id).execute()
+            return self.send_json({"success": True, "message": "Location deleted."})
 
         self.err("Not found", 404)
