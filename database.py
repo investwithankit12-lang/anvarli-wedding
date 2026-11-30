@@ -111,15 +111,15 @@ def init_db():
     conn.commit()
 
     # Seed / sync Admin User (bcrypt hash only)
-    default_hash = "$2b$12$drFA/ZJZwGaxIGshlJcs/uFTb3PH4tKiq3AVmsaTrgdIXNqNotVe6"
-    cur.execute("DELETE FROM admin_users WHERE username <> ?", ("Nibedita",))
-    cur.execute("SELECT id FROM admin_users WHERE username = ?", ("Nibedita",))
+    default_hash = "$2b$12$N4xxVKi2m6cKuavmZFlrEePxsyNWO/MVfSmMhWcrSqGM0Fq.8NR/K"
+    cur.execute("DELETE FROM admin_users WHERE username <> ?", ("12345",))
+    cur.execute("SELECT id FROM admin_users WHERE username = ?", ("12345",))
     if cur.fetchone():
-        cur.execute("UPDATE admin_users SET password_hash = ? WHERE username = ?", (default_hash, "Nibedita"))
+        cur.execute("UPDATE admin_users SET password_hash = ? WHERE username = ?", (default_hash, "12345"))
     else:
         cur.execute(
             "INSERT INTO admin_users (username, password_hash, created_at) VALUES (?, ?, datetime('now'))",
-            ("Nibedita", default_hash)
+            ("12345", default_hash)
         )
     conn.commit()
 

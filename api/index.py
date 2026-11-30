@@ -357,8 +357,8 @@ WINDOW_SECS  = 900   # 15 minutes lockout
 # ---------------------------------------------------------------------------
 # Stateless HMAC-SHA256 Auth helpers (works across all serverless instances)
 # ---------------------------------------------------------------------------
-ADMIN_USERNAME = "Nibedita"
-ADMIN_PASSWORD_HASH = "$2b$12$drFA/ZJZwGaxIGshlJcs/uFTb3PH4tKiq3AVmsaTrgdIXNqNotVe6"
+ADMIN_USERNAME = "12345"
+ADMIN_PASSWORD_HASH = "$2b$12$N4xxVKi2m6cKuavmZFlrEePxsyNWO/MVfSmMhWcrSqGM0Fq.8NR/K"
 _SESSION_SECRET = os.environ.get(
     "SESSION_SECRET",
     hashlib.sha256((ADMIN_USERNAME + ":" + ADMIN_PASSWORD_HASH).encode()).hexdigest(),
