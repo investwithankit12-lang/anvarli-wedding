@@ -916,8 +916,13 @@
   async function syncGallery() {
     const grid = document.getElementById('gallery-grid-container');
     try {
-      const data = await getJSON(IS_PREVIEW ? '/api/admin/gallery' : '/api/gallery');
-      let items = (data.gallery || []).slice();
+      let data = null;
+      try {
+        data = await getJSON(IS_PREVIEW ? '/api/admin/gallery' : '/api/gallery');
+      } catch (err) {
+        data = await getJSON('/assets/data/gallery.json');
+      }
+      let items = (data && data.gallery || []).slice();
       // Featured first, then admin-defined order
       items.sort((a, b) => (b.is_featured || 0) - (a.is_featured || 0) || (a.display_order || 0) - (b.display_order || 0) || a.id - b.id);
       if (grid && items.length) {

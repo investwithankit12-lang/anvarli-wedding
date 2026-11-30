@@ -1,0 +1,85 @@
+{
+  "success": true,
+  "gallery": [
+    {
+      "type": "video",
+      "url": "assets/uploads/vid_1796028757_fecde7.mp4",
+      "title": "Traditional Mandap Styling",
+      "category": "Wedding",
+      "description": "Traditional Mandap Styling curated by Occasios Kolkata.",
+      "status": "published",
+      "is_featured": 1,
+      "display_order": 1
+    },
+    {
+      "type": "video",
+      "url": "assets/uploads/vid_1796028736_1445ec.mp4",
+      "title": "Gaye Holud Floral Pavilion",
+      "category": "Haldi",
+      "description": "Gaye Holud Floral Pavilion curated by Occasios Kolkata.",
+      "status": "published",
+      "is_featured": 1,
+      "display_order": 2
+    },
+    {
+      "type": "video",
+      "url": "assets/uploads/vid_1796028712_882756.mp4",
+      "title": "Saat Paake Bandha & Sindoor Daan",
+      "category": "Wedding",
+      "description": "Saat Paake Bandha & Sindoor Daan curated by Occasios Kolkata.",
+      "status": "published",
+      "is_featured": 1,
+      "display_order": 3
+    },
+    {
+      "type": "video",
+      "url": "assets/uploads/vid_1796028689_8c6ec9.mp4",
+      "title": "Colour-Led Mehendi Lounge",
+      "category": "Mehendi",
+      "description": "Colour-Led Mehendi Lounge curated by Occasios Kolkata.",
+      "status": "published",
+      "is_featured": 1,
+      "display_order": 4
+    },
+    {
+      "type": "video",
+      "url": "assets/uploads/vid_1796028661_39af6b.mp4",
+      "title": "Royal Reception Decor & Stage",
+      "category": "Reception",
+      "description": "Royal Reception Decor & Stage curated by Occasios Kolkata.",
+      "status": "published",
+      "is_featured": 1,
+      "display_order": 5
+    },
+    {
+      "type": "video",
+      "url": "assets/uploads/vid_1796028607_978d44.mp4",
+      "title": "Engagement Ceremony",
+      "category": "Ceremony",
+      "description": "Engagement Ceremony curated by Occasios Kolkata.",
+      "status": "published",
+      "is_featured": 1,
+      "display_order": 6
+    },
+    {
+      "type": "video",
+      "url": "assets/uploads/vid_1796028528_8fba15.mp4",
+      "title": "Cinematic Garland Exchange Ceremony",
+      "category": "Wedding Film",
+      "description": "Cinematic Garland Exchange Ceremony curated by Occasios Kolkata.",
+      "status": "published",
+      "is_featured": 1,
+      "display_order": 7
+    },
+    {
+      "type": "video",
+      "url": "assets/uploads/vid_1796028386_9702af.mp4",
+      "title": "Bengali Wedding Mandap Styling",
+      "category": "Wedding",
+      "description": "Bengali Wedding Mandap Styling curated by Occasios Kolkata.",
+      "status": "published",
+      "is_featured": 1,
+      "display_order": 8
+    }
+  ]
+}

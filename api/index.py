@@ -835,8 +835,19 @@ class handler(BaseHTTPRequestHandler):
 
         # Public: gallery list (published items only; featured first within order)
         if path == "/api/gallery":
-            rows = sb.table("gallery_items").select("*").eq("status", "published") \
-                     .order("display_order").order("id").execute().data
+            try:
+                rows = sb.table("gallery_items").select("*").eq("status", "published") \
+                         .order("display_order").order("id").execute().data
+            except Exception:
+                rows = None
+            if not rows:
+                try:
+                    seed_path = os.path.join(os.path.dirname(__file__), "cms_seed.json")
+                    with open(seed_path, "r", encoding="utf-8") as f:
+                        seed_data = json.load(f)
+                        rows = seed_data.get("gallery", [])
+                except Exception:
+                    rows = []
             self.send_json({"success": True, "gallery": rows}, public_cache=True)
             return
 
