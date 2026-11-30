@@ -106,31 +106,12 @@
 
   async function uploadMediaFile(rawFile) {
     const file = await compressImage(rawFile);
-    // 1. Prefer signed direct-to-Supabase Storage upload (no 4.5MB Vercel limit)
-    try {
-      const sig = await api('/api/admin/sign-upload', {
-        method: 'POST',
-        body: JSON.stringify({ filename: file.name })
-      });
-      if (sig.signed_url) {
-        const putRes = await fetch(sig.signed_url, {
-          method: 'PUT',
-          headers: { 'Content-Type': sig.content_type || file.type || 'application/octet-stream' },
-          body: file
-        });
-        if (putRes.ok) {
-          return { url: sig.public_url, storage_path: sig.path };
-        }
-      }
-    } catch (e) {
-      // Fallback to server-side upload if signed upload isn't available
-    }
     const b64 = await fileToDataUrl(file);
     const up = await api('/api/admin/upload', {
       method: 'POST',
       body: JSON.stringify({ file_data: b64, filename: file.name })
     });
-    return { url: up.url, storage_path: up.path || '' };
+    return { url: up.url, storage_path: up.url.replace(/^\/api\/media\//, '') };
   }
   window.cmsUploadMediaFile = uploadMediaFile;
 

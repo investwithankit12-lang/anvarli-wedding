@@ -1,0 +1,835 @@
+{
+  "services": [
+    {
+      "category": "Wedding Planning & Management",
+      "title": "Full Bengali Wedding Styling & Coordination",
+      "description": "From the holy Chhadnatala mandap to Borjatri reception and the tearful Bidaai, complete end-to-end ritual curation and aesthetic styling.",
+      "image": "assets/images/services/wedding-planning.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 1
+    },
+    {
+      "category": "Engagement & Ring Ceremony",
+      "title": "Aashirbaad & Ring Exchange Styling",
+      "description": "Auspicious Aashirbaad settings with fragrant rajnigandha florals, custom ring presentation platters, and intimate family coordination.",
+      "image": "assets/images/services/engagement.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 2
+    },
+    {
+      "category": "Birthday Parties",
+      "title": "Milestone & Themed Birthday Celebrations",
+      "description": "From magical first birthdays to royal 50th and 60th milestone galas, complete themed props, backdrops, and entertainment.",
+      "image": "assets/images/services/birthday.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 3
+    },
+    {
+      "category": "Bachelor Parties",
+      "title": "Pre-Wedding Groomsmen Soirees",
+      "description": "Unforgettable nights for the groom and his circle — high-energy sound, lounge styling, signature mocktails, and ambient lighting.",
+      "image": "assets/images/services/bachelor.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 4
+    },
+    {
+      "category": "Bachelorette Parties",
+      "title": "Bridal Shower & Hen Night Gatherings",
+      "description": "Elegant pastel canopies, photo booths, personalized floral favors, and custom games for the bride-to-be and her bridesmaids.",
+      "image": "assets/images/services/bachelorette.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 5
+    },
+    {
+      "category": "Anniversary & Couple Events",
+      "title": "Silver, Golden & Intimate Milestone Galas",
+      "description": "Romantic candlelit banquets, violinists, nostalgic photo galleries, and warm Bengali hospitality to toast years of shared love.",
+      "image": "assets/images/services/anniversary.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 6
+    },
+    {
+      "category": "Small House Parties",
+      "title": "Boutique Terrace & Living Room Gatherings",
+      "description": "Compact, high-taste floral styling, low seating bolsters, lighting accents, and seamless housekeeping for up to 50 guests.",
+      "image": "assets/images/services/house-parties.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 7
+    },
+    {
+      "category": "Private & Family Events",
+      "title": "Gaye Holud, Annaprashan & Upanayan",
+      "description": "Traditional rituals with brass urlis, turmeric platters, painted kulo winnowing fans, and Vedic ceremonial precision.",
+      "image": "assets/images/services/family-events.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 8
+    },
+    {
+      "category": "Catering & Food Management",
+      "title": "Authentic Bengali Feasts & Global Menus",
+      "description": "From traditional Bhetki Paturi, Chingri Malai Curry, and Kosha Mangsho to multi-cuisine live counters with five-star service standards.",
+      "image": "assets/images/services/catering.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 9
+    },
+    {
+      "category": "Decoration & Theme Setup",
+      "title": "Regal Mandaps, Alpona Art & Floral Canopies",
+      "description": "Bespoke structures crafted with fresh marigolds, imported orchids, hand-painted Alpona motifs, and heritage Bengali fabrics.",
+      "image": "assets/images/services/decoration.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 10
+    },
+    {
+      "category": "DJ, Music & Entertainment",
+      "title": "High-Energy Dancefloors & Sangeet Sets",
+      "description": "Top Kolkata DJs, live percussionists, seamless sound mixing, and customized tracks tailored to traditional and modern celebrations.",
+      "image": "assets/images/services/dj-music.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 11
+    },
+    {
+      "category": "Photography & Videography",
+      "title": "Cinematic 4K Wedding Films & Heritage Portraits",
+      "description": "Capturing subtle glances, sacred mantras, and tearful smiles with master documentary and candid wedding cinematographers.",
+      "image": "assets/images/services/photography.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 12
+    },
+    {
+      "category": "Sound, Lighting & LED Screens",
+      "title": "Concert-Grade Acoustic Rigs & Architectural Illumination",
+      "description": "Warm fairy-light canopies, architectural uplighting on heritage facades, intelligent moving heads, and ultra-HD LED video walls.",
+      "image": "assets/images/services/sound-lighting.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 13
+    },
+    {
+      "category": "DJ/Anchor/Emcee & Live Performers",
+      "title": "Bilingual Emcees & Bengali Folk Performers",
+      "description": "Charismatic hosts fluent in Bengali, Hindi, and English, coupled with traditional Baul musicians, Shehnai maestros, and Dhakis.",
+      "image": "assets/images/services/emcee.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 14
+    },
+    {
+      "category": "Artist & Celebrity Booking",
+      "title": "Tollywood Stars, Playback Singers & Bands",
+      "description": "Direct liaison and backstage management for celebrated singers, musicians, and performers across Bengal and Mumbai.",
+      "image": "assets/images/services/artist-celebrity.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 15
+    },
+    {
+      "category": "Guest Transportation & Event Logistics",
+      "title": "Luxury Fleet, Airport Pickups & Valet Management",
+      "description": "Coordinated transfers across Kolkata and West Bengal districts with air-conditioned luxury coaches, private sedans, and dedicated pilots.",
+      "image": "assets/images/services/logistics.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 16
+    },
+    {
+      "category": "Complete Event Planning & Vendor Management",
+      "title": "Turnkey Production, Budgeting & Day-Of Orchestration",
+      "description": "Single-point accountability from the first moodboard consultation to final invoice reconciliation, letting your family simply celebrate.",
+      "image": "assets/images/services/complete-planning.jpg",
+      "needs_image": 0,
+      "status": "published",
+      "display_order": 17
+    }
+  ],
+  "locations": [
+    {
+      "name": "Greater Kolkata",
+      "subtitle": "Central Kolkata, Salt Lake, New Town, Alipore & Ballygunge",
+      "description": "Headquarters and flagship heritage banquets, five-star hotel ballrooms, and luxury residences.",
+      "is_active": 1,
+      "display_order": 1
+    },
+    {
+      "name": "Howrah & Hooghly",
+      "subtitle": "Riverfront & Heritage Banquets",
+      "description": "Turnkey catering, riverside mandap decor, and historic estate celebrations.",
+      "is_active": 1,
+      "display_order": 2
+    },
+    {
+      "name": "North & South 24 Parganas",
+      "subtitle": "Suburban Gardens & Resort Venues",
+      "description": "Sprawling lawn weddings, farmhouse celebrations, and Gaye Holud pavilions.",
+      "is_active": 1,
+      "display_order": 3
+    },
+    {
+      "name": "Durgapur & Asansol (Paschim Bardhaman)",
+      "subtitle": "Grand Lawn & Industrial Hub Celebrations",
+      "description": "Complete logistics, sound, stage production, and celebrity artist coordination.",
+      "is_active": 1,
+      "display_order": 4
+    },
+    {
+      "name": "Purba Bardhaman",
+      "subtitle": "Cultural & Traditional Wedding Styling",
+      "description": "Traditional biye ceremonies, authentic Bengali catering, and shehnai performers.",
+      "is_active": 1,
+      "display_order": 5
+    },
+    {
+      "name": "Nadia & Murshidabad",
+      "subtitle": "Historic River Estates & Zamindar Bari Decor",
+      "description": "Regal nawabi and zamindar heritage styling along the Bhagirathi river.",
+      "is_active": 1,
+      "display_order": 6
+    },
+    {
+      "name": "Siliguri & North Bengal",
+      "subtitle": "Tea Gardens & Destination Hill Weddings",
+      "description": "Destination wedding coordination, cool-climate floral arrangements, and mountain resort logistics.",
+      "is_active": 1,
+      "display_order": 7
+    },
+    {
+      "name": "Midnapore (Purba & Paschim Medinipur)",
+      "subtitle": "Coastal & Heritage Celebrations",
+      "description": "Beachfront receptions, Digha destination events, and grand family celebrations.",
+      "is_active": 1,
+      "display_order": 8
+    }
+  ],
+  "site_content": [
+    {
+      "section": "hero",
+      "content_key": "headline",
+      "content_value": "Where Bengali tradition becomes an unforgettable celebration",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "hero",
+      "content_key": "subhead",
+      "content_value": "Weddings, receptions, mehendi, haldi, birthdays and corporate events — planned and styled across Kolkata and West Bengal.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "services",
+      "content_key": "title",
+      "content_value": "Bespoke Event Management & Styling",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "services",
+      "content_key": "description",
+      "content_value": "From sacred Vedic rituals to high-energy private celebrations and grand corporate productions, we curate atmospheres with royal Bengali elegance, meticulous logistics, and single-point vendor accountability.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "gallery",
+      "content_key": "title",
+      "content_value": "Moments of Heritage & Grandeur",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "gallery",
+      "content_key": "description",
+      "content_value": "A curated glimpse into signature mandaps, Gaye Holud pavilions, and grand evening receptions across Kolkata and beyond.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "testimonials",
+      "content_key": "title",
+      "content_value": "Reflections From Our Families",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "testimonials",
+      "content_key": "description",
+      "content_value": "Authentic words from couples and hosts who trusted us with their defining moments.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "contact",
+      "content_key": "title",
+      "content_value": "Start Planning Your Celebration",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "contact",
+      "content_key": "description",
+      "content_value": "Every celebration begins with an unhurried conversation. Share your preferred date, location, and vision, and our senior stylists will prepare an initial styling framework.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "contact",
+      "content_key": "phone_display",
+      "content_value": "(+91) 6297194589",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "contact",
+      "content_key": "email",
+      "content_value": "info@occasios.in",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "contact",
+      "content_key": "address",
+      "content_value": "South Kolkata Studio, Ballygunge Circular Road, Kolkata 700019, West Bengal",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "footer",
+      "content_key": "tagline",
+      "content_value": "Plan • Celebrate • Cherish — Where Bengali tradition becomes an unforgettable celebration.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "footer",
+      "content_key": "location_line",
+      "content_value": "Based in Kolkata • Serving all 23 districts across West Bengal",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "social",
+      "content_key": "instagram",
+      "content_value": "https://www.instagram.com/occasios.in?lqvp=MWMwN3NkcjF6ZWx1OQ==",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "social",
+      "content_key": "facebook",
+      "content_value": "https://www.facebook.com/share/1FkShpUn9b/",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "contact",
+      "content_key": "phone_number",
+      "content_value": "916297194589",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "contact",
+      "content_key": "whatsapp_message",
+      "content_value": "Hi, I'd like to enquire about an event.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "seo",
+      "content_key": "title",
+      "content_value": "OCCASIOS | Luxury Bengali Wedding & Event Management Kolkata",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "seo",
+      "content_key": "description",
+      "content_value": "Occasios is Kolkata's premier luxury Bengali wedding and event management company. Plan • Celebrate • Cherish. Turnkey planning, decor styling, catering, entertainment, and logistics across West Bengal.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "seo",
+      "content_key": "keywords",
+      "content_value": "Occasios, Occasios Event Management, Bengali wedding planner Kolkata, event management Kolkata, luxury wedding decor West Bengal, Gaye Holud styling, Bengali reception planner, corporate events Kolkata, wedding catering, celebrity booking",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "announcement",
+      "content_key": "text",
+      "content_value": "",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "announcement",
+      "content_key": "link",
+      "content_value": "",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "announcement",
+      "content_key": "enabled",
+      "content_value": "false",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "banner",
+      "content_key": "image",
+      "content_value": "",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "banner",
+      "content_key": "image_alt",
+      "content_value": "",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "projects",
+      "content_key": "title",
+      "content_value": "Our Recent Celebrations",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "projects",
+      "content_key": "description",
+      "content_value": "Weddings and events we have had the privilege of creating.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "hero",
+      "content_key": "loader_text",
+      "content_value": "Weaving tradition into celebration...",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "services",
+      "content_key": "label",
+      "content_value": "Our Service Spectrum",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "gallery",
+      "content_key": "label",
+      "content_value": "Selected Works",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "process",
+      "content_key": "label",
+      "content_value": "How We Work",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "testimonials",
+      "content_key": "label",
+      "content_value": "Client Stories",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "area",
+      "content_key": "label",
+      "content_value": "Geographic Presence",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "contact",
+      "content_key": "label",
+      "content_value": "Get in Touch",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "process",
+      "content_key": "title",
+      "content_value": "A Thoughtful Four-Stage Journey",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "process",
+      "content_key": "description",
+      "content_value": "We bring structure to emotion. Every detail is mapped well ahead of time so your family remains fully immersed in the joy of the day.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "process",
+      "content_key": "step1_title",
+      "content_value": "Enquire",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "process",
+      "content_key": "step1_text",
+      "content_value": "Tell us your date, city and occasion. We begin by listening closely to your family’s traditions and expectations.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "process",
+      "content_key": "step2_title",
+      "content_value": "Consult & plan",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "process",
+      "content_key": "step2_text",
+      "content_value": "A styling and budget plan built around your vision, complete with moodboards, vendor shortlists, and ritual timelines.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "process",
+      "content_key": "step3_title",
+      "content_value": "Execution",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "process",
+      "content_key": "step3_text",
+      "content_value": "Our team handles setup, vendors and on-day coordination — overseeing florals, lighting, catering flow, and sound.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "process",
+      "content_key": "step4_title",
+      "content_value": "Celebrate",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "process",
+      "content_key": "step4_text",
+      "content_value": "You and your guests, nothing else to worry about. Experience every sacred ritual and toast with complete peace of mind.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "area",
+      "content_key": "title",
+      "content_value": "Based in Kolkata, Serving All of West Bengal",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "area",
+      "content_key": "lead",
+      "content_value": "We operate from central Kolkata and deploy dedicated production and styling crews to venues, heritage rajbaris, and banquets across the state.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "area",
+      "content_key": "note",
+      "content_value": "Planning an intimate heritage wedding at a zamindar bari or a destination gala in the hills? Our logistical framework covers full transport, vendor coordination, and on-ground management throughout West Bengal.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "contact",
+      "content_key": "confirmation_text",
+      "content_value": "We have received your enquiry. Our lead event stylist will connect with you via phone or WhatsApp within 24 hours to begin planning.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "footer",
+      "content_key": "sub_credit",
+      "content_value": "Royally designed for timeless Bengali heritage and modern luxury.",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "about",
+      "content_key": "label",
+      "content_value": "About Occasios",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "about",
+      "content_key": "title",
+      "content_value": "Our Story",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "about",
+      "content_key": "text",
+      "content_value": "",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "about",
+      "content_key": "image",
+      "content_value": "",
+      "draft_value": null,
+      "status": "published"
+    },
+    {
+      "section": "banner",
+      "content_key": "link",
+      "content_value": "",
+      "draft_value": null,
+      "status": "published"
+    }
+  ],
+  "testimonials": [
+    {
+      "client_name": "Debolina & Sourav Roy",
+      "event_type": "Traditional Bengali Wedding • Ballygunge, Kolkata",
+      "review_text": "The mandap styling was beyond our dreams — every guest commended the traditional marigold arrangements and seamless coordination during the Sindoor Khela.",
+      "rating": 5,
+      "status": "published",
+      "display_order": 1
+    },
+    {
+      "client_name": "Priyanka Mukherjee & Aniket Sen",
+      "event_type": "Haldi & Reception • New Town, Kolkata",
+      "review_text": "From the vibrant yellow canopy for our Gaye Holud to the evening reception at Rajarhat, Occasios managed every vendor with calm perfection and utter grace.",
+      "rating": 5,
+      "status": "published",
+      "display_order": 2
+    },
+    {
+      "client_name": "Anirban Sengupta",
+      "event_type": "Corporate Leadership Gala • Kolkata",
+      "review_text": "Our corporate annual gala at Biswa Bangla Convention Centre ran like clockwork. Elegant decor, impeccable timing, and warm Bengali hospitality throughout.",
+      "rating": 5,
+      "status": "published",
+      "display_order": 3
+    }
+  ],
+  "gallery_categories": [
+    {
+      "name": "Events",
+      "description": "",
+      "status": "published",
+      "display_order": 1
+    },
+    {
+      "name": "Bengali Wedding",
+      "description": "",
+      "status": "published",
+      "display_order": 2
+    },
+    {
+      "name": "Gaye Holud",
+      "description": "",
+      "status": "published",
+      "display_order": 3
+    },
+    {
+      "name": "Mehendi",
+      "description": "",
+      "status": "published",
+      "display_order": 4
+    },
+    {
+      "name": "Engagement",
+      "description": "",
+      "status": "published",
+      "display_order": 5
+    },
+    {
+      "name": "Reception",
+      "description": "",
+      "status": "published",
+      "display_order": 6
+    }
+  ],
+  "gallery_items": [
+    {
+      "type": "photo",
+      "url": "/gallery/event.jpeg",
+      "title": "Grand Bengali Event Showcase",
+      "category": "Events",
+      "description": "Signature Occasios luxury event decor and ambiance in Kolkata.",
+      "status": "published",
+      "is_featured": 1,
+      "display_order": 1
+    },
+    {
+      "type": "video",
+      "url": "/gallery/bengali%20wedding.mp4",
+      "title": "Royal Bengali Wedding Highlights",
+      "category": "Bengali Wedding",
+      "description": "Traditional Bengali Biye rituals, floral mandap, and family celebration.",
+      "status": "published",
+      "is_featured": 1,
+      "display_order": 2
+    },
+    {
+      "type": "video",
+      "url": "/gallery/saatpake%20badha%20and%20sidurdan.mp4",
+      "title": "Saat Paake Bandha & Sindoor Daan",
+      "category": "Bengali Wedding",
+      "description": "Sacred Bengali wedding rituals framed with traditional marigold florals.",
+      "status": "published",
+      "is_featured": 1,
+      "display_order": 3
+    },
+    {
+      "type": "video",
+      "url": "/gallery/gaye%20holud.mp4",
+      "title": "Vibrant Gaye Holud Celebration",
+      "category": "Gaye Holud",
+      "description": "Sunlit turmeric ceremony with yellow canopies and fresh marigold decor.",
+      "status": "published",
+      "is_featured": 1,
+      "display_order": 4
+    },
+    {
+      "type": "video",
+      "url": "/gallery/recepion.mp4",
+      "title": "Royal Wedding Reception Gala",
+      "category": "Reception",
+      "description": "Grand evening reception stage, chandelier lighting, and warm hospitality.",
+      "status": "published",
+      "is_featured": 1,
+      "display_order": 5
+    },
+    {
+      "type": "video",
+      "url": "/gallery/bengali%20wedding%202.mp4",
+      "title": "Bengali Wedding Grandeur II",
+      "category": "Bengali Wedding",
+      "description": "Bespoke Bengali wedding styling, lighting, and ceremonial moments.",
+      "status": "published",
+      "is_featured": 0,
+      "display_order": 6
+    },
+    {
+      "type": "video",
+      "url": "/gallery/bengali%20wedding%203.mp4",
+      "title": "Bengali Wedding Celebration III",
+      "category": "Bengali Wedding",
+      "description": "Intimate rituals and royal wedding coordination across Kolkata.",
+      "status": "published",
+      "is_featured": 0,
+      "display_order": 7
+    },
+    {
+      "type": "video",
+      "url": "/gallery/sidurdan.mp4",
+      "title": "Sacred Sindoor Daan Moment",
+      "category": "Bengali Wedding",
+      "description": "Timeless Sindoor Daan ceremony curated with grace and heritage elegance.",
+      "status": "published",
+      "is_featured": 0,
+      "display_order": 8
+    },
+    {
+      "type": "video",
+      "url": "/gallery/gaye%20holud%202.mp4",
+      "title": "Gaye Holud Rituals & Florals II",
+      "category": "Gaye Holud",
+      "description": "Joyful morning Gaye Holud setup with brass urlis and floral accents.",
+      "status": "published",
+      "is_featured": 0,
+      "display_order": 9
+    },
+    {
+      "type": "video",
+      "url": "/gallery/gaye%20holud%203.mp4",
+      "title": "Gaye Holud Festivities III",
+      "category": "Gaye Holud",
+      "description": "Traditional family blessings and vibrant Gaye Holud styling.",
+      "status": "published",
+      "is_featured": 0,
+      "display_order": 10
+    },
+    {
+      "type": "video",
+      "url": "/gallery/mehendi.mp4",
+      "title": "Colour-Led Mehendi Soiree",
+      "category": "Mehendi",
+      "description": "Festive Mehendi lounge with rich textiles, floral backdrops, and music.",
+      "status": "published",
+      "is_featured": 0,
+      "display_order": 11
+    },
+    {
+      "type": "video",
+      "url": "/gallery/mehendi%202.mp4",
+      "title": "Mehendi Afternoon Elegance II",
+      "category": "Mehendi",
+      "description": "Bespoke Mehendi decor and lively pre-wedding celebration.",
+      "status": "published",
+      "is_featured": 0,
+      "display_order": 12
+    },
+    {
+      "type": "video",
+      "url": "/gallery/mehendi%203.mp4",
+      "title": "Mehendi Celebration Highlights III",
+      "category": "Mehendi",
+      "description": "Joyful Mehendi moments styled by Occasios Kolkata.",
+      "status": "published",
+      "is_featured": 0,
+      "display_order": 13
+    },
+    {
+      "type": "video",
+      "url": "/gallery/engagement.mp4",
+      "title": "Aashirbaad & Ring Ceremony",
+      "category": "Engagement",
+      "description": "Elegant engagement styling with fragrant florals and warm lighting.",
+      "status": "published",
+      "is_featured": 0,
+      "display_order": 14
+    },
+    {
+      "type": "video",
+      "url": "/gallery/engagement%201.mp4",
+      "title": "Engagement Evening Highlights",
+      "category": "Engagement",
+      "description": "Intimate ring exchange celebration curated with modern luxury.",
+      "status": "published",
+      "is_featured": 0,
+      "display_order": 15
+    },
+    {
+      "type": "video",
+      "url": "/gallery/reception%20.mp4",
+      "title": "Grand Reception Decor & Celebration",
+      "category": "Reception",
+      "description": "Bespoke Bengali reception styling and evening banquet production.",
+      "status": "published",
+      "is_featured": 0,
+      "display_order": 16
+    }
+  ]
+}

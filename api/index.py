@@ -1,17 +1,17 @@
 """
-api/index.py — Vercel Serverless Handler for OCCASIOS
-Uses Supabase (PostgreSQL + Storage) instead of local SQLite.
-Handles all /api/* routes including admin CRUD, file uploads, and enquiries.
-
-Environment variables required (set in Vercel Dashboard → Settings → Environment Variables):
-  SUPABASE_URL               — e.g. https://xxxx.supabase.co
-  SUPABASE_SERVICE_ROLE_KEY  — service role secret key (server-side only, never expose)
-  SUPABASE_STORAGE_BUCKET    — storage bucket name, default: "uploads"
+api/index.py — Self-contained Vercel Serverless CMS Backend for OCCASIOS
+Zero external database setup required:
+  - Uses built-in SQLite (/tmp/occasios_cms.db on Vercel) auto-seeded from api/cms_seed.json
+  - Stateless HMAC-SHA256 signed session tokens (works across all serverless instances)
+  - Stores uploaded media in SQLite and serves them via /api/media/<name>
 """
 
 from http.server import BaseHTTPRequestHandler
 import json
 import os
+import sqlite3
+import hashlib
+import hmac
 import urllib.parse
 import time
 import uuid
@@ -21,7 +21,7 @@ import csv
 import traceback
 
 # ---------------------------------------------------------------------------
-# Lazy imports for heavy dependencies (avoid cold-start crash)
+# Lazy imports for heavy dependencies
 # ---------------------------------------------------------------------------
 _bcrypt = None
 
@@ -33,28 +33,362 @@ def get_bcrypt():
     return _bcrypt
 
 # ---------------------------------------------------------------------------
-# Supabase client (lazy-initialised so cold-start only pays once)
+# Zero-config SQLite CMS Store (auto-initialised & auto-seeded)
 # ---------------------------------------------------------------------------
+DB_PATH = os.environ.get(
+    "CMS_DB_PATH",
+    "/tmp/occasios_cms.db" if os.environ.get("VERCEL") else os.path.join(os.path.dirname(__file__), "..", "occasios_cms.db"),
+)
+SEED_PATH = os.path.join(os.path.dirname(__file__), "cms_seed.json")
+
+_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS admin_users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  created_at TEXT DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS services (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  category TEXT NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  image TEXT NOT NULL DEFAULT '',
+  needs_image INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'published',
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS gallery_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  type TEXT NOT NULL,
+  url TEXT NOT NULL,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'published',
+  is_featured INTEGER NOT NULL DEFAULT 0,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  storage_path TEXT DEFAULT '',
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS gallery_categories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT UNIQUE NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'published',
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS locations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  subtitle TEXT DEFAULT '',
+  description TEXT DEFAULT '',
+  is_active INTEGER NOT NULL DEFAULT 1,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS site_content (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  section TEXT NOT NULL,
+  content_key TEXT NOT NULL,
+  content_value TEXT NOT NULL DEFAULT '',
+  draft_value TEXT,
+  status TEXT NOT NULL DEFAULT 'published',
+  published_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now')),
+  UNIQUE (section, content_key)
+);
+CREATE TABLE IF NOT EXISTS testimonials (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_name TEXT NOT NULL,
+  event_type TEXT NOT NULL DEFAULT '',
+  review_text TEXT NOT NULL,
+  rating INTEGER NOT NULL DEFAULT 5,
+  status TEXT NOT NULL DEFAULT 'published',
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS projects (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  event_type TEXT NOT NULL DEFAULT '',
+  location TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  image TEXT NOT NULL DEFAULT '',
+  event_date TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'draft',
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS enquiries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  address TEXT NOT NULL,
+  event_type TEXT,
+  preferred_date TEXT,
+  message TEXT,
+  status TEXT NOT NULL DEFAULT 'New',
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS login_attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ip TEXT NOT NULL,
+  attempt_time REAL NOT NULL,
+  success INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS publish_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entity TEXT NOT NULL,
+  action TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  actor TEXT NOT NULL DEFAULT '',
+  created_at TEXT DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS media_files (
+  name TEXT PRIMARY KEY,
+  content_type TEXT NOT NULL,
+  data BLOB NOT NULL,
+  created_at TEXT DEFAULT (datetime('now'))
+);
+"""
+
+class _QueryResult:
+    def __init__(self, data):
+        self.data = data
+
+class _TableQuery:
+    def __init__(self, store, table):
+        self._store = store
+        self._table = table
+        self._op = "select"
+        self._cols = "*"
+        self._payload = None
+        self._filters = []
+        self._orders = []
+        self._limit = None
+
+    def select(self, cols="*"):
+        self._op = "select"
+        self._cols = cols
+        return self
+
+    def insert(self, row):
+        self._op = "insert"
+        self._payload = dict(row)
+        return self
+
+    def update(self, row):
+        self._op = "update"
+        self._payload = dict(row)
+        return self
+
+    def upsert(self, row, on_conflict=None):
+        self._op = "upsert"
+        self._payload = dict(row)
+        self._conflict = on_conflict
+        return self
+
+    def delete(self):
+        self._op = "delete"
+        return self
+
+    def eq(self, k, v):
+        self._filters.append((k, "=", v))
+        return self
+
+    def gt(self, k, v):
+        self._filters.append((k, ">", v))
+        return self
+
+    def order(self, k, desc=False):
+        self._orders.append((k, "DESC" if desc else "ASC"))
+        return self
+
+    def limit(self, n):
+        self._limit = int(n)
+        return self
+
+    def _where_sql(self):
+        if not self._filters:
+            return "", []
+        clauses = [f"{k} {op} ?" for k, op, _ in self._filters]
+        params = [v for _, _, v in self._filters]
+        return " WHERE " + " AND ".join(clauses), params
+
+    def execute(self):
+        conn = self._store._conn()
+        cur = conn.cursor()
+        if self._op == "select":
+            where_sql, params = self._where_sql()
+            order_sql = (" ORDER BY " + ", ".join(f"{k} {d}" for k, d in self._orders)) if self._orders else ""
+            lim_sql = f" LIMIT {self._limit}" if self._limit is not None else ""
+            rows = cur.execute(f"SELECT {self._cols} FROM {self._table}{where_sql}{order_sql}{lim_sql}", params).fetchall()
+            return _QueryResult([dict(r) for r in rows])
+
+        if self._op == "insert":
+            cols = list(self._payload.keys())
+            placeholders = ", ".join(["?"] * len(cols))
+            cur.execute(
+                f"INSERT INTO {self._table} ({', '.join(cols)}) VALUES ({placeholders})",
+                [self._payload[c] for c in cols],
+            )
+            conn.commit()
+            rid = cur.lastrowid
+            row = cur.execute(f"SELECT * FROM {self._table} WHERE rowid = ?", (rid,)).fetchone()
+            return _QueryResult([dict(row)] if row else [])
+
+        if self._op == "upsert":
+            cols = list(self._payload.keys())
+            placeholders = ", ".join(["?"] * len(cols))
+            conflict = self._conflict or "id"
+            upd = ", ".join(f"{c}=excluded.{c}" for c in cols if c != conflict)
+            cur.execute(
+                f"INSERT INTO {self._table} ({', '.join(cols)}) VALUES ({placeholders}) "
+                f"ON CONFLICT({conflict}) DO UPDATE SET {upd}",
+                [self._payload[c] for c in cols],
+            )
+            conn.commit()
+            return _QueryResult([self._payload])
+
+        if self._op == "update":
+            where_sql, params = self._where_sql()
+            sets = ", ".join(f"{k} = ?" for k in self._payload.keys())
+            cur.execute(f"UPDATE {self._table} SET {sets}{where_sql}", list(self._payload.values()) + params)
+            conn.commit()
+            return _QueryResult([])
+
+        if self._op == "delete":
+            where_sql, params = self._where_sql()
+            cur.execute(f"DELETE FROM {self._table}{where_sql}", params)
+            conn.commit()
+            return _QueryResult([])
+
+        return _QueryResult([])
+
+class _StorageBucket:
+    def __init__(self, store):
+        self._store = store
+
+    def upload(self, path, file, file_options=None):
+        ct = (file_options or {}).get("content-type", "application/octet-stream")
+        conn = self._store._conn()
+        conn.execute(
+            "INSERT OR REPLACE INTO media_files (name, content_type, data) VALUES (?, ?, ?)",
+            (path, ct, sqlite3.Binary(file)),
+        )
+        conn.commit()
+
+    def get_public_url(self, path):
+        return f"/api/media/{urllib.parse.quote(path)}"
+
+    def remove(self, paths):
+        conn = self._store._conn()
+        for p in paths:
+            conn.execute("DELETE FROM media_files WHERE name = ?", (p,))
+        conn.commit()
+
+class _StorageProxy:
+    def __init__(self, store):
+        self._store = store
+
+    def from_(self, bucket):
+        return _StorageBucket(self._store)
+
+class LocalStore:
+    def __init__(self, db_path):
+        self.db_path = db_path
+        self._connection = None
+        self.storage = _StorageProxy(self)
+        self._init_and_seed()
+
+    def _conn(self):
+        if self._connection is None:
+            parent = os.path.dirname(os.path.abspath(self.db_path))
+            if parent and not os.path.exists(parent):
+                os.makedirs(parent, exist_ok=True)
+            self._connection = sqlite3.connect(self.db_path, check_same_thread=False)
+            self._connection.row_factory = sqlite3.Row
+        return self._connection
+
+    def _init_and_seed(self):
+        conn = self._conn()
+        conn.executescript(_SCHEMA_SQL)
+        conn.commit()
+        if os.path.isfile(SEED_PATH):
+            with open(SEED_PATH, "r", encoding="utf-8") as f:
+                seed = json.load(f)
+            for table in ("services", "locations", "site_content", "testimonials", "gallery_categories", "gallery_items"):
+                cnt = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                if cnt == 0 and seed.get(table):
+                    for row in seed[table]:
+                        cols = list(row.keys())
+                        qs = ", ".join(["?"] * len(cols))
+                        conn.execute(
+                            f"INSERT OR IGNORE INTO {table} ({', '.join(cols)}) VALUES ({qs})",
+                            [row[c] for c in cols],
+                        )
+            conn.commit()
+
+    def table(self, name):
+        return _TableQuery(self, name)
+
 _sb = None
 
 def get_supabase():
     global _sb
     if _sb is None:
-        url = os.environ.get("SUPABASE_URL", "")
-        key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
-        if not url or not key:
-            raise RuntimeError("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set.")
-        from supabase import create_client
-        _sb = create_client(url, key)
+        _sb = LocalStore(DB_PATH)
     return _sb
 
-BUCKET = os.environ.get("SUPABASE_STORAGE_BUCKET", "uploads")
+BUCKET = "uploads"
 MAX_ATTEMPTS = 5
 WINDOW_SECS  = 900   # 15 minutes lockout
 
 # ---------------------------------------------------------------------------
-# Auth helpers
+# Stateless HMAC-SHA256 Auth helpers (works across all serverless instances)
 # ---------------------------------------------------------------------------
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "occasios")
+ADMIN_PASSWORD_HASH = os.environ.get(
+    "ADMIN_PASSWORD_HASH",
+    "$2b$12$/wQg6yt5uAKjgzq95dYJTeNK86AP0303CegL1PxVhKZp8xJkm3l4O",
+)
+_SESSION_SECRET = os.environ.get(
+    "SESSION_SECRET",
+    hashlib.sha256((ADMIN_USERNAME + ":" + ADMIN_PASSWORD_HASH).encode()).hexdigest(),
+)
+
+def _sign_token(username: str, expires_at: int) -> str:
+    payload = base64.urlsafe_b64encode(f"{username}|{expires_at}".encode()).decode().rstrip("=")
+    sig = hmac.new(_SESSION_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return f"{payload}.{sig}"
+
+def _verify_token(token: str):
+    if not token or "." not in token:
+        return None
+    try:
+        payload, sig = token.split(".", 1)
+        expected = hmac.new(_SESSION_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(sig, expected):
+            return None
+        pad = "=" * (-len(payload) % 4)
+        decoded = base64.urlsafe_b64decode(payload + pad).decode()
+        username, exp_str = decoded.split("|", 1)
+        if int(exp_str) > int(time.time()):
+            return username
+    except Exception:
+        return None
+    return None
+
 def check_rate_limit(ip):
     sb = get_supabase()
     cutoff = time.time() - WINDOW_SECS
@@ -78,73 +412,38 @@ def record_attempt(ip, success):
     if success:
         sb.table("login_attempts").delete().eq("ip", ip).eq("success", 0).execute()
 
-ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "occasios")
-ADMIN_PASSWORD_HASH = os.environ.get(
-    "ADMIN_PASSWORD_HASH",
-    "$2b$12$/wQg6yt5uAKjgzq95dYJTeNK86AP0303CegL1PxVhKZp8xJkm3l4O",
-)
-
 def verify_login(username, password, ip):
     allowed, wait = check_rate_limit(ip)
     if not allowed:
         mins = wait // 60 + 1
         return None, f"Too many failed login attempts. Locked out for {mins} more minutes."
-    sb = get_supabase()
     bcrypt_mod = get_bcrypt()
-    valid = False
     if username == ADMIN_USERNAME and bcrypt_mod.checkpw(password.encode(), ADMIN_PASSWORD_HASH.encode()):
-        valid = True
-        try:
-            sb.table("admin_users").upsert(
-                {"username": ADMIN_USERNAME, "password_hash": ADMIN_PASSWORD_HASH},
-                on_conflict="username",
-            ).execute()
-        except Exception:
-            pass
-    else:
-        res = sb.table("admin_users").select("password_hash").eq("username", username).execute()
-        if res.data and username == ADMIN_USERNAME:
-            ph = res.data[0]["password_hash"].encode()
-            valid = bcrypt_mod.checkpw(password.encode(), ph)
-    if valid:
         record_attempt(ip, True)
-        token = uuid.uuid4().hex + uuid.uuid4().hex
-        now = time.time()
-        sb.table("sessions").insert({
-            "token": token, "username": username,
-            "created_at": now, "expires_at": now + 86400 * 7
-        }).execute()
+        token = _sign_token(username, int(time.time()) + 86400 * 7)
         return token, None
     record_attempt(ip, False)
     return None, "Invalid username or password."
 
 def validate_session(token):
-    if not token:
-        return None
-    sb = get_supabase()
-    res = sb.table("sessions").select("username, expires_at").eq("token", token).execute()
-    if res.data and res.data[0]["expires_at"] > time.time():
-        return res.data[0]["username"]
-    return None
+    return _verify_token(token)
 
 def destroy_session(token):
-    if not token:
-        return
-    get_supabase().table("sessions").delete().eq("token", token).execute()
+    return None
 
 # ---------------------------------------------------------------------------
-# File upload helper (Supabase Storage)
+# File upload helper (built-in SQLite media store)
 # ---------------------------------------------------------------------------
 def upload_to_storage(file_bytes: bytes, filename: str, content_type: str) -> str:
     sb = get_supabase()
-    unique_name = f"{int(time.time())}_{uuid.uuid4().hex[:8]}_{filename}"
+    clean_name = "".join(c if c.isalnum() or c in "._-" else "-" for c in filename)
+    unique_name = f"{int(time.time())}_{uuid.uuid4().hex[:8]}_{clean_name}"
     sb.storage.from_(BUCKET).upload(
         path=unique_name,
         file=file_bytes,
-        file_options={"content-type": content_type, "upsert": "true"}
+        file_options={"content-type": content_type}
     )
-    url = sb.storage.from_(BUCKET).get_public_url(unique_name)
-    return url
+    return sb.storage.from_(BUCKET).get_public_url(unique_name)
 
 # ---------------------------------------------------------------------------
 # Content management helpers
@@ -509,6 +808,21 @@ class handler(BaseHTTPRequestHandler):
             return
         sb = get_supabase()
 
+        # Public: serve uploaded CMS media stored in SQLite
+        if path.startswith("/api/media/"):
+            name = urllib.parse.unquote(path[len("/api/media/"):]).strip("/")
+            rows = sb.table("media_files").select("content_type, data").eq("name", name).execute().data
+            if not rows:
+                return self.err("Media not found", 404)
+            blob = bytes(rows[0]["data"])
+            self.send_response(200)
+            self.send_header("Content-Type", rows[0]["content_type"])
+            self.send_header("Content-Length", str(len(blob)))
+            self.send_header("Cache-Control", "public, max-age=31536000, immutable")
+            self.end_headers()
+            self.wfile.write(blob)
+            return
+
         # Public: services list (published only)
         if path == "/api/services":
             try:
@@ -856,7 +1170,8 @@ class handler(BaseHTTPRequestHandler):
                     "webp": "image/webp", "svg": "image/svg+xml", "mp4": "video/mp4",
                     "webm": "video/webm", "mov": "video/quicktime"}.get(ext.lstrip("."), "application/octet-stream")
             pub_url = upload_to_storage(file_bytes, fn, mime)
-            return self.send_json({"success": True, "url": pub_url, "filename": fn})
+            spath = urllib.parse.unquote(pub_url.replace("/api/media/", "", 1))
+            return self.send_json({"success": True, "url": pub_url, "path": spath, "filename": fn})
 
         # Admin: add testimonial
         if path == "/api/admin/testimonials":
