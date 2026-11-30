@@ -75,9 +75,9 @@ INSERT INTO gallery_categories (name, display_order) VALUES ('Weddings',1),('Gay
 ON CONFLICT (name) DO NOTHING;
 
 -- Seed / update admin account (bcrypt hash only)
-DELETE FROM admin_users WHERE username <> 'occasios';
+DELETE FROM admin_users WHERE username <> 'Nibedita';
 INSERT INTO admin_users (username, password_hash)
-VALUES ('occasios', '$2b$12$/wQg6yt5uAKjgzq95dYJTeNK86AP0303CegL1PxVhKZp8xJkm3l4O')
+VALUES ('Nibedita', '$2b$12$drFA/ZJZwGaxIGshlJcs/uFTb3PH4tKiq3AVmsaTrgdIXNqNotVe6')
 ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash;
 
 -- Seed all 16 real gallery photos & videos

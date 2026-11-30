@@ -29,10 +29,10 @@ if not SUPABASE_URL or not SUPABASE_KEY:
 
 sb = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-USERNAME = os.environ.get("ADMIN_USERNAME", "occasios")
+USERNAME = os.environ.get("ADMIN_USERNAME", "Nibedita")
 PASSWORD_HASH = os.environ.get(
     "ADMIN_PASSWORD_HASH",
-    "$2b$12$/wQg6yt5uAKjgzq95dYJTeNK86AP0303CegL1PxVhKZp8xJkm3l4O",
+    "$2b$12$drFA/ZJZwGaxIGshlJcs/uFTb3PH4tKiq3AVmsaTrgdIXNqNotVe6",
 )
 if os.environ.get("ADMIN_PASSWORD"):
     PASSWORD_HASH = bcrypt.hashpw(os.environ["ADMIN_PASSWORD"].encode(), bcrypt.gensalt()).decode()

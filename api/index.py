@@ -357,10 +357,10 @@ WINDOW_SECS  = 900   # 15 minutes lockout
 # ---------------------------------------------------------------------------
 # Stateless HMAC-SHA256 Auth helpers (works across all serverless instances)
 # ---------------------------------------------------------------------------
-ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "occasios")
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "Nibedita")
 ADMIN_PASSWORD_HASH = os.environ.get(
     "ADMIN_PASSWORD_HASH",
-    "$2b$12$/wQg6yt5uAKjgzq95dYJTeNK86AP0303CegL1PxVhKZp8xJkm3l4O",
+    "$2b$12$drFA/ZJZwGaxIGshlJcs/uFTb3PH4tKiq3AVmsaTrgdIXNqNotVe6",
 )
 _SESSION_SECRET = os.environ.get(
     "SESSION_SECRET",
