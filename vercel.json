@@ -4,12 +4,39 @@
       "maxDuration": 30
     }
   },
+  "redirects": [
+    { "source": "/admin.html", "destination": "/admin", "permanent": true },
+    { "source": "/login.html", "destination": "/admin/login", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/api/:path*",   "destination": "/api/index.py" },
     { "source": "/admin/login",  "destination": "/login.html" },
-    { "source": "/admin",        "destination": "/admin.html" }
+    { "source": "/admin",        "destination": "/admin.html" },
+    { "source": "/admin/",       "destination": "/admin.html" }
   ],
   "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    },
+    {
+      "source": "/admin(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
+        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/api/admin/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
     {
       "source": "/assets/:path*",
       "headers": [
@@ -18,11 +45,11 @@
     },
     {
       "source": "/(.*)\\.js",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }]
     },
     {
       "source": "/(.*)\\.css",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }]
     }
   ]
 }

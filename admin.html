@@ -684,6 +684,60 @@
       from { transform: translateX(100%); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
     }
+    /* CMS Dashboard KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 1.75rem;
+    }
+    .kpi-card {
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-top: 3px solid var(--color-gold);
+      border-radius: 4px;
+      padding: 1.15rem 1.25rem;
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-text-muted);
+    }
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 2.1rem;
+      font-weight: 600;
+      color: var(--color-gold-light);
+      line-height: 1.15;
+      margin-top: 0.35rem;
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--color-text-faint);
+      margin-top: 0.25rem;
+    }
+    .shortcut-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.75rem;
+    }
+    .cms-sticky-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.9rem 1.25rem;
+      background: rgba(16, 2, 7, 0.95);
+      border: 1px solid var(--color-gold);
+      border-radius: 4px;
+      margin-bottom: 1.5rem;
+      position: sticky;
+      top: 0.5rem;
+      z-index: 20;
+    }
   </style>
 </head>
 <body>
@@ -699,6 +753,9 @@
 
       <div class="header-actions">
         <span class="user-greeting">Logged in as: <strong id="logged-username">Anvarli12</strong></span>
+        <a href="/?preview=1" target="_blank" class="btn btn-outline" title="Preview unpublished draft changes">
+          Preview Drafts &#128065;
+        </a>
         <a href="/" target="_blank" class="btn btn-outline" title="Open live public website in new tab">
           View Live Site &#8599;
         </a>
@@ -712,20 +769,32 @@
   <!-- Navigation Tabs -->
   <nav class="admin-nav-bar" aria-label="Admin Navigation Tabs">
     <div class="nav-tabs">
-      <button type="button" class="nav-tab-btn active" data-tab="tab-services">
-        Services Categories <span class="tab-counter" id="counter-services">17</span>
+      <button type="button" class="nav-tab-btn active" data-tab="tab-dashboard">
+        Dashboard
       </button>
-      <button type="button" class="nav-tab-btn" data-tab="tab-locations">
-        Service Locations <span class="tab-counter" id="counter-locations">8</span>
+      <button type="button" class="nav-tab-btn" data-tab="tab-content">
+        Site Content &amp; SEO
       </button>
       <button type="button" class="nav-tab-btn" data-tab="tab-gallery">
-        Photos &amp; Videos Media <span class="tab-counter" id="counter-gallery">7</span>
+        Gallery <span class="tab-counter" id="counter-gallery">0</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="tab-projects">
+        Portfolio <span class="tab-counter" id="counter-projects">0</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="tab-services">
+        Services <span class="tab-counter" id="counter-services">17</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="tab-testimonials">
+        Testimonials <span class="tab-counter" id="counter-testimonials">0</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="tab-locations">
+        Locations <span class="tab-counter" id="counter-locations">8</span>
       </button>
       <button type="button" class="nav-tab-btn" data-tab="tab-images">
-        Service Images Grid <span class="tab-counter" id="counter-images">17</span>
+        Service Images <span class="tab-counter" id="counter-images">17</span>
       </button>
       <button type="button" class="nav-tab-btn" data-tab="tab-enquiries">
-        Client Enquiries <span class="tab-counter" id="counter-enquiries">0</span>
+        Enquiries <span class="tab-counter" id="counter-enquiries">0</span>
       </button>
     </div>
   </nav>
@@ -734,9 +803,181 @@
   <main class="admin-main">
     
     <!-- =====================================================================
+         TAB 0: CMS DASHBOARD OVERVIEW
+         ===================================================================== -->
+    <section class="tab-panel active" id="tab-dashboard">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Occasios CMS Dashboard</h2>
+          <p class="panel-subtitle">Manage every section of occasios.in in real time. Published updates go live automatically without redeploying.</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="cmsLoadDashboard()">&#8635; Refresh Stats</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Gallery Media</div>
+          <div class="kpi-value" id="stat-gallery-total">0</div>
+          <div class="kpi-sub" id="stat-gallery-sub">Loading...</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Published Projects</div>
+          <div class="kpi-value" id="stat-projects-pub">0</div>
+          <div class="kpi-sub" id="stat-projects-sub">Loading...</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Services</div>
+          <div class="kpi-value" id="stat-services-total">0</div>
+          <div class="kpi-sub">Active event categories</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Published Testimonials</div>
+          <div class="kpi-value" id="stat-testimonials-total">0</div>
+          <div class="kpi-sub" id="stat-testimonials-sub">Client reviews</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Draft Content</div>
+          <div class="kpi-value" id="stat-drafts-total">0</div>
+          <div class="kpi-sub">Unpublished items across CMS</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Last Published</div>
+          <div class="kpi-value" id="stat-last-published" style="font-size:1.15rem;margin-top:0.6rem;">—</div>
+          <div class="kpi-sub" id="stat-last-pub-entity">Ready to publish</div>
+        </div>
+      </div>
+
+      <div class="shortcut-grid">
+        <button type="button" class="btn btn-gold" onclick="cmsSwitchTab('tab-content')">Edit Homepage, Banners &amp; SEO</button>
+        <button type="button" class="btn btn-outline" onclick="cmsSwitchTab('tab-gallery')">Manage Gallery &amp; Uploads</button>
+        <button type="button" class="btn btn-outline" onclick="cmsSwitchTab('tab-projects')">Manage Portfolio Projects</button>
+        <button type="button" class="btn btn-outline" onclick="cmsSwitchTab('tab-services')">Manage Services</button>
+        <button type="button" class="btn btn-outline" onclick="cmsSwitchTab('tab-testimonials')">Manage Testimonials</button>
+        <button type="button" class="btn btn-outline" onclick="cmsSwitchTab('tab-enquiries')">View Enquiries (<span id="stat-enquiries-total">0</span>)</button>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="card-header-bar">
+          <h3 style="font-family:var(--font-display);font-size:1.3rem;color:var(--color-gold-light);">Recently Updated Content</h3>
+          <span style="font-size:0.82rem;color:var(--color-text-muted);">Latest changes across all CMS tables</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:140px;">Section</th>
+                <th>Item / Key</th>
+                <th style="width:120px;">Status</th>
+                <th style="width:190px;">Last Updated</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-recent-body">
+              <tr><td colspan="4" style="text-align:center;padding:1.5rem;">Loading recent activity...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB: SITE CONTENT & SEO EDITOR
+         ===================================================================== -->
+    <section class="tab-panel" id="tab-content">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Website Content, Banners, Contact &amp; SEO</h2>
+          <p class="panel-subtitle">Save edits as Draft to preview first, or click Publish to update occasios.in immediately.</p>
+        </div>
+      </div>
+
+      <div class="cms-sticky-bar">
+        <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+          <span id="content-status-badge" class="has-image-badge">ALL PUBLISHED</span>
+          <span id="content-last-updated" style="font-size:0.82rem;color:var(--color-text-muted);">Loading...</span>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="cmsSaveContent('draft')">Save All as Draft</button>
+          <a href="/?preview=1" target="_blank" class="btn btn-outline">Preview Changes &#8599;</a>
+          <button type="button" class="btn btn-gold" onclick="cmsSaveContent('publish')">Publish All to Live Site</button>
+          <button type="button" class="btn btn-danger" onclick="cmsSaveContent('unpublish')">Unpublish All</button>
+        </div>
+      </div>
+
+      <div id="cms-content-groups">
+        <p style="padding:2rem;text-align:center;color:var(--color-text-muted);">Loading site content...</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB: PORTFOLIO / PROJECTS MANAGER
+         ===================================================================== -->
+    <section class="tab-panel" id="tab-projects">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Portfolio &amp; Projects Manager</h2>
+          <p class="panel-subtitle">Showcase completed weddings, receptions and corporate events. Published projects appear automatically on occasios.in.</p>
+        </div>
+        <button type="button" class="btn btn-gold" onclick="cmsOpenAddProject()">+ Add Project</button>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:76px;">Photo</th>
+                <th>Project Title</th>
+                <th style="width:160px;">Event Type</th>
+                <th style="width:150px;">Location</th>
+                <th style="width:110px;">Status</th>
+                <th style="width:230px;text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="projects-table-body">
+              <tr><td colspan="6" style="text-align:center;padding:2rem;">Loading projects...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB: TESTIMONIALS MANAGER
+         ===================================================================== -->
+    <section class="tab-panel" id="tab-testimonials">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Testimonials &amp; Client Reviews</h2>
+          <p class="panel-subtitle">Add, edit, publish or unpublish verified family and corporate reviews shown on the homepage.</p>
+        </div>
+        <button type="button" class="btn btn-gold" onclick="cmsOpenAddTestimonial()">+ Add Testimonial</button>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:190px;">Client Name</th>
+                <th style="width:200px;">Event &amp; Venue</th>
+                <th style="width:90px;">Rating</th>
+                <th>Review</th>
+                <th style="width:110px;">Status</th>
+                <th style="width:230px;text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="testimonials-table-body">
+              <tr><td colspan="6" style="text-align:center;padding:2rem;">Loading testimonials...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
          TAB 1: SERVICES MANAGER
          ===================================================================== -->
-    <section class="tab-panel active" id="tab-services">
+    <section class="tab-panel" id="tab-services">
       <div class="panel-header">
         <div>
           <h2 class="panel-title">Services Categories Manager</h2>
@@ -820,25 +1061,43 @@
     <section class="tab-panel" id="tab-gallery">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">Photos &amp; Videos Media Manager</h2>
-          <p class="panel-subtitle">Upload event photos and videos directly from your device, or add video links to display in the live gallery.</p>
+          <h2 class="panel-title">Gallery Management System</h2>
+          <p class="panel-subtitle">Upload single or multiple images &amp; videos directly to Supabase Storage, organise categories, reorder, feature, and publish live.</p>
         </div>
-        <button type="button" class="btn btn-gold" id="btn-add-gallery">
-          + Upload Media from Device
-        </button>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" id="btn-bulk-gallery">+ Upload Multiple Images</button>
+          <button type="button" class="btn btn-gold" id="btn-add-gallery">+ Add Photo / Video</button>
+        </div>
+      </div>
+
+      <div class="dashboard-card" style="margin-bottom:1.25rem;">
+        <div class="card-header-bar">
+          <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+            <strong style="color:var(--color-gold-warm);font-size:0.85rem;">Gallery Categories:</strong>
+            <div id="gallery-categories-list" style="display:flex;flex-wrap:wrap;gap:0.45rem;"></div>
+          </div>
+          <button type="button" class="btn btn-outline" style="padding:0.35rem 0.7rem;font-size:0.8rem;" onclick="cmsAddCategory()">+ New Category</button>
+        </div>
       </div>
 
       <div class="dashboard-card">
         <div class="card-header-bar">
-          <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <label style="font-size: 0.85rem; color: var(--color-text-muted);" for="filter-gallery-type">Filter:</label>
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
             <select id="filter-gallery-type" class="filter-select">
-              <option value="all">All Media (Photos &amp; Videos)</option>
-              <option value="photo">Photos Only 📸</option>
-              <option value="video">Videos Only 🎬</option>
+              <option value="all">All Media</option>
+              <option value="photo">Photos Only</option>
+              <option value="video">Videos Only</option>
+            </select>
+            <select id="filter-gallery-category" class="filter-select">
+              <option value="all">All Categories</option>
+            </select>
+            <select id="filter-gallery-status" class="filter-select">
+              <option value="all">All Statuses</option>
+              <option value="published">Published (Live)</option>
+              <option value="draft">Draft (Hidden)</option>
             </select>
           </div>
-          <span style="font-size: 0.85rem; color: var(--color-text-muted);" id="gallery-count-label">Showing 7 items</span>
+          <span style="font-size: 0.85rem; color: var(--color-text-muted);" id="gallery-count-label">Loading...</span>
         </div>
 
         <div class="gallery-admin-grid" id="gallery-admin-grid">
@@ -994,6 +1253,7 @@
         <div class="modal-body">
           <input type="hidden" id="gallery-edit-id" value="">
           <input type="hidden" id="gallery-current-url" value="">
+          <input type="hidden" id="gallery-storage-path" value="">
 
           <div class="form-group">
             <label for="modal-gallery-type" class="form-label">Media Type *</label>
@@ -1010,7 +1270,25 @@
 
           <div class="form-group">
             <label for="modal-gallery-category" class="form-label">Category *</label>
-            <input type="text" id="modal-gallery-category" class="form-control" required placeholder="e.g. Wedding / Haldi / Reception / Sangeet">
+            <input type="text" id="modal-gallery-category" list="gallery-category-options" class="form-control" required placeholder="e.g. Weddings, Gaye Holud, Receptions">
+            <datalist id="gallery-category-options"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="modal-gallery-desc" class="form-label">Description (optional)</label>
+            <textarea id="modal-gallery-desc" class="form-control" rows="2" placeholder="Short caption or venue details..."></textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;align-items:center;">
+            <div class="form-group">
+              <label for="modal-gallery-status" class="form-label">Publish Status</label>
+              <select id="modal-gallery-status" class="form-control">
+                <option value="published">Published (Live on occasios.in)</option>
+                <option value="draft">Draft (Hidden)</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;padding-top:1.25rem;">
+              <input type="checkbox" id="modal-gallery-featured" style="width:18px;height:18px;cursor:pointer;">
+              <label for="modal-gallery-featured" style="font-size:0.9rem;cursor:pointer;color:var(--color-gold-warm);">Featured Image &#9733;</label>
+            </div>
           </div>
 
           <!-- PHOTO: file upload with preview (shown when type=photo) -->
@@ -1104,8 +1382,164 @@
       </form>
     </div>
   </div>
+
+  <!-- MODAL 4: BULK MULTI-IMAGE GALLERY UPLOAD -->
+  <div class="modal-backdrop" id="bulk-gallery-modal" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Upload Multiple Gallery Images</h3>
+        <button type="button" class="modal-close-btn" data-close="bulk-gallery-modal">&times;</button>
+      </div>
+      <form id="bulk-gallery-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="bulk-gallery-files" class="form-label">Choose Images (Multiple) *</label>
+            <input type="file" id="bulk-gallery-files" class="form-control" multiple accept="image/jpeg,image/png,image/webp">
+            <p style="font-size:0.78rem;color:var(--color-text-faint);margin-top:0.3rem;">Images are automatically optimised to WebP and uploaded directly to Supabase Storage.</p>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+            <div class="form-group">
+              <label for="bulk-gallery-category" class="form-label">Category</label>
+              <select id="bulk-gallery-category" class="form-control">
+                <option value="Weddings">Weddings</option>
+                <option value="Gaye Holud">Gaye Holud</option>
+                <option value="Receptions">Receptions</option>
+                <option value="Birthdays">Birthdays</option>
+                <option value="Corporate">Corporate</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="bulk-gallery-status" class="form-label">Status</label>
+              <select id="bulk-gallery-status" class="form-control">
+                <option value="published">Published (Live)</option>
+                <option value="draft">Draft (Hidden)</option>
+              </select>
+            </div>
+          </div>
+          <div id="bulk-gallery-preview" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:0.5rem;"></div>
+          <p id="bulk-gallery-progress" style="font-size:0.85rem;color:var(--color-gold-warm);"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="bulk-gallery-modal">Cancel</button>
+          <button type="submit" class="btn btn-gold" id="bulk-gallery-submit">Upload &amp; Save All</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: ADD / EDIT PORTFOLIO PROJECT -->
+  <div class="modal-backdrop" id="project-modal" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="project-modal-title">Add Portfolio Project</h3>
+        <button type="button" class="modal-close-btn" data-close="project-modal">&times;</button>
+      </div>
+      <form id="project-form">
+        <div class="modal-body">
+          <input type="hidden" id="project-edit-id" value="">
+          <div class="form-group">
+            <label for="modal-project-title" class="form-label">Project Title *</label>
+            <input type="text" id="modal-project-title" class="form-control" required placeholder="e.g. Royal Ballygunge Heritage Wedding">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+            <div class="form-group">
+              <label for="modal-project-type" class="form-label">Event Type</label>
+              <input type="text" id="modal-project-type" class="form-control" placeholder="e.g. Bengali Wedding">
+            </div>
+            <div class="form-group">
+              <label for="modal-project-location" class="form-label">Location</label>
+              <input type="text" id="modal-project-location" class="form-control" placeholder="e.g. Kolkata">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+            <div class="form-group">
+              <label for="modal-project-date" class="form-label">Event Date / Season</label>
+              <input type="text" id="modal-project-date" class="form-control" placeholder="e.g. Nov 2026">
+            </div>
+            <div class="form-group">
+              <label for="modal-project-status" class="form-label">Status</label>
+              <select id="modal-project-status" class="form-control">
+                <option value="published">Published (Live)</option>
+                <option value="draft">Draft (Hidden)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="modal-project-desc" class="form-label">Project Description</label>
+            <textarea id="modal-project-desc" class="form-control" rows="3" placeholder="Highlights of decor, rituals, guest experience..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="modal-project-file" class="form-label">Cover Photo (Upload to Supabase Storage)</label>
+            <input type="file" id="modal-project-file" class="form-control" accept="image/jpeg,image/png,image/webp">
+            <input type="text" id="modal-project-image" class="form-control" style="margin-top:0.45rem;" placeholder="Or paste existing image URL">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="project-modal">Cancel</button>
+          <button type="submit" class="btn btn-gold" id="project-save-btn">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 6: ADD / EDIT TESTIMONIAL -->
+  <div class="modal-backdrop" id="testimonial-modal" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="testimonial-modal-title">Add Client Testimonial</h3>
+        <button type="button" class="modal-close-btn" data-close="testimonial-modal">&times;</button>
+      </div>
+      <form id="testimonial-form">
+        <div class="modal-body">
+          <input type="hidden" id="testimonial-edit-id" value="">
+          <div class="form-group">
+            <label for="modal-testimonial-name" class="form-label">Client Name *</label>
+            <input type="text" id="modal-testimonial-name" class="form-control" required placeholder="e.g. Debolina & Sourav Roy">
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:0.75rem;">
+            <div class="form-group">
+              <label for="modal-testimonial-event" class="form-label">Event Type &amp; Venue</label>
+              <input type="text" id="modal-testimonial-event" class="form-control" placeholder="e.g. Bengali Wedding • Ballygunge, Kolkata">
+            </div>
+            <div class="form-group">
+              <label for="modal-testimonial-rating" class="form-label">Rating</label>
+              <select id="modal-testimonial-rating" class="form-control">
+                <option value="5">5 Stars</option>
+                <option value="4">4 Stars</option>
+                <option value="3">3 Stars</option>
+                <option value="2">2 Stars</option>
+                <option value="1">1 Star</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="modal-testimonial-review" class="form-label">Review Quote *</label>
+            <textarea id="modal-testimonial-review" class="form-control" rows="4" required placeholder="Client's review text..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="modal-testimonial-status" class="form-label">Status</label>
+            <select id="modal-testimonial-status" class="form-control">
+              <option value="published">Published (Live)</option>
+              <option value="draft">Draft (Hidden)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="testimonial-modal">Cancel</button>
+          <button type="submit" class="btn btn-gold" id="testimonial-save-btn">Save Testimonial</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 7: MEDIA PREVIEW -->
+  <div class="modal-backdrop" id="media-preview-modal" hidden>
+    <div class="modal-dialog" style="max-width:780px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="media-preview-title">Media Preview</h3>
+        <button type="button" class="modal-close-btn" data-close="media-preview-modal">&times;</button>
+      </div>
+      <div class="modal-body" id="media-preview-body" style="align-items:center;justify-content:center;"></div>
     </div>
   </div>
 
@@ -1229,6 +1663,7 @@
               ${s.needs_image ? '<span class="needs-image-badge">NEEDS IMAGE</span>' : '<span class="has-image-badge">&#10003; Active Image</span>'}
             </td>
             <td style="text-align: right; white-space: nowrap;">
+              <button type="button" class="btn ${(s.status || 'published') === 'published' ? 'btn-outline' : 'btn-gold'}" style="padding: 0.35rem 0.6rem;" onclick="toggleServiceStatus(${s.id}, '${(s.status || 'published') === 'published' ? 'draft' : 'published'}')">${(s.status || 'published') === 'published' ? 'Unpublish' : 'Publish'}</button>
               <button type="button" class="btn btn-outline" style="padding: 0.35rem 0.65rem;" onclick="editService(${s.id})">Edit</button>
               <button type="button" class="btn btn-danger" style="padding: 0.35rem 0.65rem;" onclick="deleteService(${s.id})">Delete</button>
             </td>
@@ -1313,6 +1748,22 @@
         const placeholder = document.getElementById('service-upload-placeholder');
         if (placeholder) placeholder.style.display = 'none';
         document.getElementById('service-modal').removeAttribute('hidden');
+      };
+
+      // Toggle Service Published/Draft
+      window.toggleServiceStatus = async function(id, nextStatus) {
+        try {
+          const res = await fetch(`/api/admin/services/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: nextStatus })
+          });
+          if (res.ok) {
+            showToast(nextStatus === 'published' ? 'Service published live!' : 'Service moved to draft.');
+            loadServices();
+            if (window.cmsLoadDashboard) window.cmsLoadDashboard();
+          }
+        } catch (e) { showToast('Failed to update service status.'); }
       };
 
       // Delete Service
@@ -2118,13 +2569,13 @@
           .replace(/'/g, '&#039;');
       }
 
-      // Initial Data Load
+      // Initial Data Load (Gallery, Dashboard, Content, Projects & Testimonials handled by admin-cms.js)
       loadServices();
       loadLocations();
-      loadGallery();
       loadEnquiries();
 
     })();
   </script>
+  <script src="/admin-cms.js"></script>
 </body>
 </html>
