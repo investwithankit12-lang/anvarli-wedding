@@ -757,22 +757,6 @@
         document.body.classList.remove('has-announcement');
       }
     }
-    // Promotional / Portfolio banner
-    const banner = document.getElementById('cms-banner');
-    let bannerSrc = safeUrl(c['banner.image']);
-    if (bannerSrc && bannerSrc.startsWith('/api/media/')) bannerSrc = '/gallery/event.jpeg';
-    if (banner) {
-      if (bannerSrc) {
-        const img = document.getElementById('cms-banner-img');
-        img.src = bannerSrc;
-        img.alt = c['banner.image_alt'] || 'Occasios Portfolio Showcase';
-        const link = safeUrl(c['banner.link']);
-        if (link) banner.href = link; else banner.setAttribute('href', '#gallery');
-        banner.hidden = false;
-      } else if (!document.getElementById('cms-banner-img').getAttribute('src')) {
-        banner.hidden = true;
-      }
-    }
     // About Us
     const about = document.getElementById('about');
     if (about) {
