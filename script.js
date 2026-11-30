@@ -685,7 +685,7 @@
   const isDirectVideo = (u) => /\.(mp4|webm|mov)(\?|$)/i.test(u) || /\/videos\//.test(u) || u.includes('assets/uploads/');
 
   async function getJSON(url) {
-    const res = await fetch(url, { credentials: 'same-origin' });
+    const res = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
     if (!res.ok) throw new Error(url + ' ' + res.status);
     const data = await res.json();
     if (!data.success) throw new Error(url + ' failed');

@@ -78,19 +78,35 @@ def record_attempt(ip, success):
     if success:
         sb.table("login_attempts").delete().eq("ip", ip).eq("success", 0).execute()
 
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "occasios")
+ADMIN_PASSWORD_HASH = os.environ.get(
+    "ADMIN_PASSWORD_HASH",
+    "$2b$12$/wQg6yt5uAKjgzq95dYJTeNK86AP0303CegL1PxVhKZp8xJkm3l4O",
+)
+
 def verify_login(username, password, ip):
     allowed, wait = check_rate_limit(ip)
     if not allowed:
         mins = wait // 60 + 1
         return None, f"Too many failed login attempts. Locked out for {mins} more minutes."
     sb = get_supabase()
-    res = sb.table("admin_users").select("password_hash").eq("username", username).execute()
-    if not res.data:
-        record_attempt(ip, False)
-        return None, "Invalid username or password."
-    ph = res.data[0]["password_hash"].encode()
     bcrypt_mod = get_bcrypt()
-    if bcrypt_mod.checkpw(password.encode(), ph):
+    valid = False
+    if username == ADMIN_USERNAME and bcrypt_mod.checkpw(password.encode(), ADMIN_PASSWORD_HASH.encode()):
+        valid = True
+        try:
+            sb.table("admin_users").upsert(
+                {"username": ADMIN_USERNAME, "password_hash": ADMIN_PASSWORD_HASH},
+                on_conflict="username",
+            ).execute()
+        except Exception:
+            pass
+    else:
+        res = sb.table("admin_users").select("password_hash").eq("username", username).execute()
+        if res.data and username == ADMIN_USERNAME:
+            ph = res.data[0]["password_hash"].encode()
+            valid = bcrypt_mod.checkpw(password.encode(), ph)
+    if valid:
         record_attempt(ip, True)
         token = uuid.uuid4().hex + uuid.uuid4().hex
         now = time.time()
@@ -279,10 +295,8 @@ class handler(BaseHTTPRequestHandler):
         # Same-origin only: no wildcard CORS (admin API uses cookie auth).
         self.send_header("X-Content-Type-Options", "nosniff")
         if public_cache and status == 200:
-            # Published content: edge-cached for 15s, then served stale while
-            # revalidating in the background => admin changes appear on the
-            # live site within seconds, with no Git commit or redeploy.
-            self.send_header("Cache-Control", "public, max-age=0, s-maxage=15, stale-while-revalidate=60")
+            # No stale edge cache: admin changes appear immediately on occasios.in
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         else:
             self.send_header("Cache-Control", "no-store")
         if cookie:
@@ -407,7 +421,7 @@ class handler(BaseHTTPRequestHandler):
                     sb.table("site_content").insert(base).execute()
             log_publish(sb, "site_content", action, ", ".join(str(i["key"]) for i in body["items"]), user)
             self.send_json({"success": True, "action": action, "count": len(body["items"]), "updated_at": now,
-                            "message": {"draft": "Draft saved.", "publish": "Published - live on occasios.in within ~15 seconds.",
+                            "message": {"draft": "Draft saved.", "publish": "Published! Live immediately on occasios.in.",
                                         "unpublish": "Unpublished - site falls back to default text."}[action]})
             return True
 

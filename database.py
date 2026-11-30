@@ -110,28 +110,18 @@ def init_db():
 
     conn.commit()
 
-    # Seed Admin User if not exists
-    cur.execute("SELECT id FROM admin_users WHERE username = ?", ("Anvarli12",))
-    if not cur.fetchone():
-        raw_pw = b"Anvarli12@"
-        hashed = bcrypt.hashpw(raw_pw, bcrypt.gensalt()).decode("utf-8")
-        cur.execute(
-            "INSERT INTO admin_users (username, password_hash, created_at) VALUES (?, ?, datetime('now'))",
-            ("Anvarli12", hashed)
-        )
-        conn.commit()
-        print("[DB] Admin user 'Anvarli12' seeded with bcrypt hash.")
-
+    # Seed / sync Admin User (bcrypt hash only)
+    default_hash = "$2b$12$/wQg6yt5uAKjgzq95dYJTeNK86AP0303CegL1PxVhKZp8xJkm3l4O"
+    cur.execute("DELETE FROM admin_users WHERE username <> ?", ("occasios",))
     cur.execute("SELECT id FROM admin_users WHERE username = ?", ("occasios",))
-    if not cur.fetchone():
-        raw_pw = b"Occasios2026@"
-        hashed = bcrypt.hashpw(raw_pw, bcrypt.gensalt()).decode("utf-8")
+    if cur.fetchone():
+        cur.execute("UPDATE admin_users SET password_hash = ? WHERE username = ?", (default_hash, "occasios"))
+    else:
         cur.execute(
             "INSERT INTO admin_users (username, password_hash, created_at) VALUES (?, ?, datetime('now'))",
-            ("occasios", hashed)
+            ("occasios", default_hash)
         )
-        conn.commit()
-        print("[DB] Admin user 'occasios' seeded with bcrypt hash.")
+    conn.commit()
 
     # Seed Service Locations if empty
     cur.execute("SELECT COUNT(*) AS cnt FROM locations")

@@ -73,3 +73,9 @@ SELECT DISTINCT category, 0 FROM gallery_items WHERE category <> ''
 ON CONFLICT (name) DO NOTHING;
 INSERT INTO gallery_categories (name, display_order) VALUES ('Weddings',1),('Gaye Holud',2),('Receptions',3),('Birthdays',4),('Corporate',5)
 ON CONFLICT (name) DO NOTHING;
+
+-- Seed / update admin account (bcrypt hash only)
+DELETE FROM admin_users WHERE username <> 'occasios';
+INSERT INTO admin_users (username, password_hash)
+VALUES ('occasios', '$2b$12$/wQg6yt5uAKjgzq95dYJTeNK86AP0303CegL1PxVhKZp8xJkm3l4O')
+ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash;

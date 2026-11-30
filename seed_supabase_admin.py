@@ -29,13 +29,17 @@ if not SUPABASE_URL or not SUPABASE_KEY:
 
 sb = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-USERNAME = "Anvarli12"
-PASSWORD = "Anvarli12@"
+USERNAME = os.environ.get("ADMIN_USERNAME", "occasios")
+PASSWORD_HASH = os.environ.get(
+    "ADMIN_PASSWORD_HASH",
+    "$2b$12$/wQg6yt5uAKjgzq95dYJTeNK86AP0303CegL1PxVhKZp8xJkm3l4O",
+)
+if os.environ.get("ADMIN_PASSWORD"):
+    PASSWORD_HASH = bcrypt.hashpw(os.environ["ADMIN_PASSWORD"].encode(), bcrypt.gensalt()).decode()
 
-hashed = bcrypt.hashpw(PASSWORD.encode(), bcrypt.gensalt()).decode()
-
+sb.table("admin_users").delete().neq("username", USERNAME).execute()
 result = sb.table("admin_users").upsert(
-    {"username": USERNAME, "password_hash": hashed},
+    {"username": USERNAME, "password_hash": PASSWORD_HASH},
     on_conflict="username"
 ).execute()
 
