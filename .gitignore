@@ -37,10 +37,6 @@ desktop.ini
 # Vercel
 .vercel/
 
-# Uploaded files (kept locally; in production served from Supabase Storage)
-assets/uploads/*
-!assets/uploads/.gitkeep
-
 # Logs & test artifacts
 *.log
 verify_quick.py
