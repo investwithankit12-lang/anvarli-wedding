@@ -30,7 +30,7 @@
     {
       "category": "Bachelor Parties",
       "title": "Pre-Wedding Groomsmen Soirees",
-      "description": "Unforgettable nights for the groom and his circle \u2014 high-energy sound, lounge styling, signature mocktails, and ambient lighting.",
+      "description": "Unforgettable nights for the groom and his circle — high-energy sound, lounge styling, signature mocktails, and ambient lighting.",
       "image": "assets/images/services/bachelor.jpg",
       "needs_image": 0,
       "status": "published",
@@ -223,7 +223,7 @@
     {
       "section": "hero",
       "content_key": "subhead",
-      "content_value": "Weddings, receptions, mehendi, haldi, birthdays and corporate events \u2014 planned and styled across Kolkata and West Bengal.",
+      "content_value": "Weddings, receptions, mehendi, haldi, birthdays and corporate events — planned and styled across Kolkata and West Bengal.",
       "draft_value": null,
       "status": "published"
     },
@@ -307,14 +307,14 @@
     {
       "section": "footer",
       "content_key": "tagline",
-      "content_value": "Plan \u2022 Celebrate \u2022 Cherish \u2014 Where Bengali tradition becomes an unforgettable celebration.",
+      "content_value": "Plan • Celebrate • Cherish — Where Bengali tradition becomes an unforgettable celebration.",
       "draft_value": null,
       "status": "published"
     },
     {
       "section": "footer",
       "content_key": "location_line",
-      "content_value": "Based in Kolkata \u2022 Serving all 23 districts across West Bengal",
+      "content_value": "Based in Kolkata • Serving all 23 districts across West Bengal",
       "draft_value": null,
       "status": "published"
     },
@@ -356,7 +356,7 @@
     {
       "section": "seo",
       "content_key": "description",
-      "content_value": "Occasios is Kolkata's premier luxury Bengali wedding and event management company. Plan \u2022 Celebrate \u2022 Cherish. Turnkey planning, decor styling, catering, entertainment, and logistics across West Bengal.",
+      "content_value": "Occasios is Kolkata's premier luxury Bengali wedding and event management company. Plan • Celebrate • Cherish. Turnkey planning, decor styling, catering, entertainment, and logistics across West Bengal.",
       "draft_value": null,
       "status": "published"
     },
@@ -391,14 +391,14 @@
     {
       "section": "banner",
       "content_key": "image",
-      "content_value": "",
+      "content_value": "/gallery/event.jpeg",
       "draft_value": null,
       "status": "published"
     },
     {
       "section": "banner",
       "content_key": "image_alt",
-      "content_value": "",
+      "content_value": "Occasios Grand Bengali Event & Mandap Showcase",
       "draft_value": null,
       "status": "published"
     },
@@ -489,7 +489,7 @@
     {
       "section": "process",
       "content_key": "step1_text",
-      "content_value": "Tell us your date, city and occasion. We begin by listening closely to your family\u2019s traditions and expectations.",
+      "content_value": "Tell us your date, city and occasion. We begin by listening closely to your family’s traditions and expectations.",
       "draft_value": null,
       "status": "published"
     },
@@ -517,7 +517,7 @@
     {
       "section": "process",
       "content_key": "step3_text",
-      "content_value": "Our team handles setup, vendors and on-day coordination \u2014 overseeing florals, lighting, catering flow, and sound.",
+      "content_value": "Our team handles setup, vendors and on-day coordination — overseeing florals, lighting, catering flow, and sound.",
       "draft_value": null,
       "status": "published"
     },
@@ -601,7 +601,7 @@
     {
       "section": "banner",
       "content_key": "link",
-      "content_value": "",
+      "content_value": "#gallery",
       "draft_value": null,
       "status": "published"
     }
@@ -609,15 +609,15 @@
   "testimonials": [
     {
       "client_name": "Debolina & Sourav Roy",
-      "event_type": "Traditional Bengali Wedding \u2022 Ballygunge, Kolkata",
-      "review_text": "The mandap styling was beyond our dreams \u2014 every guest commended the traditional marigold arrangements and seamless coordination during the Sindoor Khela.",
+      "event_type": "Traditional Bengali Wedding • Ballygunge, Kolkata",
+      "review_text": "The mandap styling was beyond our dreams — every guest commended the traditional marigold arrangements and seamless coordination during the Sindoor Khela.",
       "rating": 5,
       "status": "published",
       "display_order": 1
     },
     {
       "client_name": "Priyanka Mukherjee & Aniket Sen",
-      "event_type": "Haldi & Reception \u2022 New Town, Kolkata",
+      "event_type": "Haldi & Reception • New Town, Kolkata",
       "review_text": "From the vibrant yellow canopy for our Gaye Holud to the evening reception at Rajarhat, Occasios managed every vendor with calm perfection and utter grace.",
       "rating": 5,
       "status": "published",
@@ -625,7 +625,7 @@
     },
     {
       "client_name": "Anirban Sengupta",
-      "event_type": "Corporate Leadership Gala \u2022 Kolkata",
+      "event_type": "Corporate Leadership Gala • Kolkata",
       "review_text": "Our corporate annual gala at Biswa Bangla Convention Centre ran like clockwork. Elegant decor, impeccable timing, and warm Bengali hospitality throughout.",
       "rating": 5,
       "status": "published",
