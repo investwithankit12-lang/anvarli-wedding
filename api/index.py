@@ -18,7 +18,19 @@ import uuid
 import base64
 import io
 import csv
-import bcrypt
+import traceback
+
+# ---------------------------------------------------------------------------
+# Lazy imports for heavy dependencies (avoid cold-start crash)
+# ---------------------------------------------------------------------------
+_bcrypt = None
+
+def get_bcrypt():
+    global _bcrypt
+    if _bcrypt is None:
+        import bcrypt
+        _bcrypt = bcrypt
+    return _bcrypt
 
 # ---------------------------------------------------------------------------
 # Supabase client (lazy-initialised so cold-start only pays once)
@@ -77,7 +89,8 @@ def verify_login(username, password, ip):
         record_attempt(ip, False)
         return None, "Invalid username or password."
     ph = res.data[0]["password_hash"].encode()
-    if bcrypt.checkpw(password.encode(), ph):
+    bcrypt_mod = get_bcrypt()
+    if bcrypt_mod.checkpw(password.encode(), ph):
         record_attempt(ip, True)
         token = uuid.uuid4().hex + uuid.uuid4().hex
         now = time.time()
@@ -116,6 +129,32 @@ def upload_to_storage(file_bytes: bytes, filename: str, content_type: str) -> st
     )
     url = sb.storage.from_(BUCKET).get_public_url(unique_name)
     return url
+
+# ---------------------------------------------------------------------------
+# Content management helpers
+# ---------------------------------------------------------------------------
+def get_site_content(section=None):
+    """Fetch site content from the site_content table."""
+    sb = get_supabase()
+    try:
+        q = sb.table("site_content").select("*")
+        if section:
+            q = q.eq("section", section)
+        q = q.eq("status", "published")
+        return q.execute().data
+    except Exception:
+        return []
+
+def get_testimonials(published_only=True):
+    """Fetch testimonials."""
+    sb = get_supabase()
+    try:
+        q = sb.table("testimonials").select("*")
+        if published_only:
+            q = q.eq("status", "published")
+        return q.order("display_order").execute().data
+    except Exception:
+        return []
 
 # ---------------------------------------------------------------------------
 # Vercel handler class
@@ -159,6 +198,8 @@ class handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         if cookie:
             self.send_header("Set-Cookie", cookie)
         self.end_headers()
@@ -177,6 +218,13 @@ class handler(BaseHTTPRequestHandler):
 
     # ---- GET ---------------------------------------------------------------
     def do_GET(self):
+        try:
+            self._handle_get()
+        except Exception as e:
+            traceback.print_exc()
+            self.err(f"Internal server error: {str(e)}", 500)
+
+    def _handle_get(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         qs = urllib.parse.parse_qs(parsed.query)
@@ -188,10 +236,19 @@ class handler(BaseHTTPRequestHandler):
             self.send_json({"success": True, "services": rows})
             return
 
-        # Public: gallery list
+        # Public: gallery list (only published items)
         if path == "/api/gallery":
-            rows = sb.table("gallery_items").select("*").order("id").execute().data
-            self.send_json({"success": True, "gallery": rows})
+            try:
+                rows = sb.table("gallery_items").select("*").order("display_order", desc=False).order("id").execute().data
+            except Exception:
+                rows = sb.table("gallery_items").select("*").order("id").execute().data
+            # Filter to only published items (if status column exists)
+            published = []
+            for r in rows:
+                status = r.get("status", "published")
+                if status == "published":
+                    published.append(r)
+            self.send_json({"success": True, "gallery": published if published else rows})
             return
 
         # Public: locations list
@@ -203,12 +260,47 @@ class handler(BaseHTTPRequestHandler):
                 self.send_json({"success": True, "locations": []})
             return
 
+        # Public: testimonials
+        if path == "/api/testimonials":
+            rows = get_testimonials(published_only=True)
+            self.send_json({"success": True, "testimonials": rows})
+            return
+
+        # Public: site content
+        if path == "/api/content":
+            section = qs.get("section", [None])[0]
+            rows = get_site_content(section=section)
+            self.send_json({"success": True, "content": rows})
+            return
+
         # Admin: check session
         if path == "/api/admin/me":
             username = self.require_auth()
             if not username:
                 return self.err("Unauthorized", 401)
             self.send_json({"success": True, "username": username})
+            return
+
+        # Admin: dashboard stats
+        if path == "/api/admin/stats":
+            if not self.require_auth():
+                return self.err("Unauthorized", 401)
+            try:
+                svc_count = len(sb.table("services").select("id").execute().data)
+                gal_count = len(sb.table("gallery_items").select("id").execute().data)
+                enq_count = len(sb.table("enquiries").select("id").execute().data)
+                loc_count = len(sb.table("locations").select("id").execute().data)
+                self.send_json({
+                    "success": True,
+                    "stats": {
+                        "services": svc_count,
+                        "gallery": gal_count,
+                        "enquiries": enq_count,
+                        "locations": loc_count,
+                    }
+                })
+            except Exception:
+                self.send_json({"success": True, "stats": {}})
             return
 
         # Admin: list services
@@ -219,11 +311,14 @@ class handler(BaseHTTPRequestHandler):
             self.send_json({"success": True, "services": rows})
             return
 
-        # Admin: list gallery
+        # Admin: list gallery (all items including drafts)
         if path == "/api/admin/gallery":
             if not self.require_auth():
                 return self.err("Unauthorized", 401)
-            rows = sb.table("gallery_items").select("*").order("id").execute().data
+            try:
+                rows = sb.table("gallery_items").select("*").order("display_order", desc=False).order("id").execute().data
+            except Exception:
+                rows = sb.table("gallery_items").select("*").order("id").execute().data
             self.send_json({"success": True, "gallery": rows})
             return
 
@@ -276,10 +371,38 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(csv_bytes)
             return
 
+        # Admin: list testimonials
+        if path == "/api/admin/testimonials":
+            if not self.require_auth():
+                return self.err("Unauthorized", 401)
+            rows = get_testimonials(published_only=False)
+            self.send_json({"success": True, "testimonials": rows})
+            return
+
+        # Admin: list site content
+        if path == "/api/admin/content":
+            if not self.require_auth():
+                return self.err("Unauthorized", 401)
+            rows = sb.table("site_content").select("*").order("section").execute().data
+            self.send_json({"success": True, "content": rows})
+            return
+
+        # Health check endpoint
+        if path == "/api/health":
+            self.send_json({"success": True, "status": "ok", "timestamp": time.time()})
+            return
+
         self.err("Not found", 404)
 
     # ---- POST --------------------------------------------------------------
     def do_POST(self):
+        try:
+            self._handle_post()
+        except Exception as e:
+            traceback.print_exc()
+            self.err(f"Internal server error: {str(e)}", 500)
+
+    def _handle_post(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         sb = get_supabase()
@@ -378,12 +501,22 @@ class handler(BaseHTTPRequestHandler):
             g_type = str(body.get("type", "photo"))
             if g_type not in ("photo", "video"):
                 return self.err("type must be 'photo' or 'video'.")
-            row = sb.table("gallery_items").insert({
+            insert_data = {
                 "type":     g_type,
                 "url":      str(body.get("url", "")).strip(),
                 "title":    str(body.get("title", "")).strip(),
-                "category": str(body.get("category", "")).strip()
-            }).execute()
+                "category": str(body.get("category", "")).strip(),
+            }
+            # Optional fields
+            if "description" in body:
+                insert_data["description"] = str(body["description"]).strip()
+            if "status" in body:
+                insert_data["status"] = str(body["status"]).strip()
+            if "is_featured" in body:
+                insert_data["is_featured"] = 1 if body["is_featured"] else 0
+            if "display_order" in body:
+                insert_data["display_order"] = int(body["display_order"])
+            row = sb.table("gallery_items").insert(insert_data).execute()
             new_id = row.data[0]["id"] if row.data else None
             return self.send_json({"success": True, "id": new_id, "message": "Gallery item added."})
 
@@ -449,10 +582,72 @@ class handler(BaseHTTPRequestHandler):
             pub_url = upload_to_storage(file_bytes, fn, mime)
             return self.send_json({"success": True, "url": pub_url, "filename": fn})
 
+        # Admin: add testimonial
+        if path == "/api/admin/testimonials":
+            if not self.require_auth():
+                return self.err("Unauthorized", 401)
+            body = self.read_json()
+            if not body:
+                return self.err("Invalid body.")
+            try:
+                row = sb.table("testimonials").insert({
+                    "client_name": str(body.get("client_name", "")).strip(),
+                    "event_type": str(body.get("event_type", "")).strip(),
+                    "review_text": str(body.get("review_text", "")).strip(),
+                    "rating": int(body.get("rating", 5)),
+                    "status": str(body.get("status", "published")),
+                    "display_order": int(body.get("display_order", 0))
+                }).execute()
+                new_id = row.data[0]["id"] if row.data else None
+                return self.send_json({"success": True, "id": new_id, "message": "Testimonial added."})
+            except Exception as e:
+                return self.err(f"Failed: {str(e)}", 500)
+
+        # Admin: add/update site content
+        if path == "/api/admin/content":
+            if not self.require_auth():
+                return self.err("Unauthorized", 401)
+            body = self.read_json()
+            if not body:
+                return self.err("Invalid body.")
+            try:
+                section = str(body.get("section", "")).strip()
+                content_key = str(body.get("content_key", "")).strip()
+                content_value = str(body.get("content_value", "")).strip()
+                status = str(body.get("status", "published")).strip()
+
+                # Upsert: check if section+key combo exists
+                existing = sb.table("site_content").select("id") \
+                    .eq("section", section).eq("content_key", content_key).execute()
+                if existing.data:
+                    sb.table("site_content").update({
+                        "content_value": content_value,
+                        "status": status,
+                        "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                    }).eq("id", existing.data[0]["id"]).execute()
+                    return self.send_json({"success": True, "message": "Content updated."})
+                else:
+                    row = sb.table("site_content").insert({
+                        "section": section,
+                        "content_key": content_key,
+                        "content_value": content_value,
+                        "status": status
+                    }).execute()
+                    return self.send_json({"success": True, "message": "Content added."})
+            except Exception as e:
+                return self.err(f"Failed: {str(e)}", 500)
+
         self.err("Not found", 404)
 
     # ---- PUT ---------------------------------------------------------------
     def do_PUT(self):
+        try:
+            self._handle_put()
+        except Exception as e:
+            traceback.print_exc()
+            self.err(f"Internal server error: {str(e)}", 500)
+
+    def _handle_put(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         if not self.require_auth():
@@ -486,12 +681,22 @@ class handler(BaseHTTPRequestHandler):
             g_type = str(body.get("type", "photo"))
             if g_type not in ("photo", "video"):
                 return self.err("type must be 'photo' or 'video'.")
-            sb.table("gallery_items").update({
+            update_data = {
                 "type":     g_type,
                 "url":      str(body.get("url", "")).strip(),
                 "title":    str(body.get("title", "")).strip(),
                 "category": str(body.get("category", "")).strip()
-            }).eq("id", item_id).execute()
+            }
+            # Optional fields
+            if "description" in body:
+                update_data["description"] = str(body["description"]).strip()
+            if "status" in body:
+                update_data["status"] = str(body["status"]).strip()
+            if "is_featured" in body:
+                update_data["is_featured"] = 1 if body["is_featured"] else 0
+            if "display_order" in body:
+                update_data["display_order"] = int(body["display_order"])
+            sb.table("gallery_items").update(update_data).eq("id", item_id).execute()
             return self.send_json({"success": True, "message": "Gallery item updated."})
 
         # Update enquiry status
@@ -518,10 +723,37 @@ class handler(BaseHTTPRequestHandler):
             }).eq("id", loc_id).execute()
             return self.send_json({"success": True, "message": "Location updated."})
 
+        # Update testimonial
+        if path.startswith("/api/admin/testimonials/"):
+            tid = int(path.strip("/").split("/")[3])
+            body = self.read_json()
+            if not body:
+                return self.err("Invalid body.")
+            try:
+                update = {}
+                for field in ["client_name", "event_type", "review_text", "status"]:
+                    if field in body:
+                        update[field] = str(body[field]).strip()
+                if "rating" in body:
+                    update["rating"] = int(body["rating"])
+                if "display_order" in body:
+                    update["display_order"] = int(body["display_order"])
+                sb.table("testimonials").update(update).eq("id", tid).execute()
+                return self.send_json({"success": True, "message": "Testimonial updated."})
+            except Exception as e:
+                return self.err(f"Failed: {str(e)}", 500)
+
         self.err("Not found", 404)
 
     # ---- DELETE ------------------------------------------------------------
     def do_DELETE(self):
+        try:
+            self._handle_delete()
+        except Exception as e:
+            traceback.print_exc()
+            self.err(f"Internal server error: {str(e)}", 500)
+
+    def _handle_delete(self):
         path = urllib.parse.urlparse(self.path).path
         if not self.require_auth():
             return self.err("Unauthorized", 401)
@@ -534,6 +766,21 @@ class handler(BaseHTTPRequestHandler):
 
         if path.startswith("/api/admin/gallery/"):
             item_id = int(path.strip("/").split("/")[3])
+            # Also try to delete the file from storage
+            try:
+                item = sb.table("gallery_items").select("url").eq("id", item_id).execute()
+                if item.data and item.data[0].get("url", "").startswith("http"):
+                    url = item.data[0]["url"]
+                    # Extract file path from Supabase URL
+                    if "/storage/v1/object/public/" in url:
+                        file_path = url.split(f"/storage/v1/object/public/{BUCKET}/")[-1]
+                        if file_path:
+                            try:
+                                sb.storage.from_(BUCKET).remove([file_path])
+                            except Exception:
+                                pass
+            except Exception:
+                pass
             sb.table("gallery_items").delete().eq("id", item_id).execute()
             return self.send_json({"success": True, "message": "Gallery item deleted."})
 
@@ -546,5 +793,10 @@ class handler(BaseHTTPRequestHandler):
             loc_id = int(path.strip("/").split("/")[3])
             sb.table("locations").delete().eq("id", loc_id).execute()
             return self.send_json({"success": True, "message": "Location deleted."})
+
+        if path.startswith("/api/admin/testimonials/"):
+            tid = int(path.strip("/").split("/")[3])
+            sb.table("testimonials").delete().eq("id", tid).execute()
+            return self.send_json({"success": True, "message": "Testimonial deleted."})
 
         self.err("Not found", 404)
