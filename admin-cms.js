@@ -138,6 +138,8 @@
       set('stat-testimonials-sub', `${stats.testimonials ?? 0} total reviews`);
       set('stat-drafts-total', stats.drafts ?? 0);
       set('stat-enquiries-total', stats.enquiries ?? 0);
+      const warn = document.getElementById('persistence-warning');
+      if (warn) warn.hidden = stats.storage_mode === 'supabase';
       if (stats.last_published && stats.last_published.created_at) {
         set('stat-last-published', fmtTime(stats.last_published.created_at));
         set('stat-last-pub-entity', `Section: ${stats.last_published.entity || 'site'}`);
@@ -1113,6 +1115,87 @@
       });
     }
 
+    // FAQs Manager
+    let allFaqs = [];
+    async function loadFaqs() {
+      try {
+        const data = await api('/api/admin/faqs');
+        allFaqs = data.items || [];
+        const cnt = document.getElementById('counter-faqs');
+        if (cnt) cnt.textContent = allFaqs.length;
+        const tbody = document.getElementById('faqs-table-body');
+        if (!tbody) return;
+        if (!allFaqs.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--color-text-faint);">No custom FAQs added yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = allFaqs.map(f => `
+          <tr>
+            <td><span class="has-image-badge">${esc(f.category || 'general')}</span></td>
+            <td style="color:var(--color-gold-light);font-weight:600;">${esc(f.question)}</td>
+            <td style="font-size:0.84rem;color:var(--color-text-muted);max-width:360px;">${esc(f.answer)}</td>
+            <td>${f.status === 'draft' ? '<span class="needs-image-badge">DRAFT</span>' : '<span class="has-image-badge">PUBLISHED</span>'}</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <button type="button" class="btn btn-outline" style="padding:0.25rem 0.5rem;font-size:0.75rem;" onclick="cmsEditFaq(${f.id})">Edit</button>
+              <button type="button" class="btn btn-danger" style="padding:0.25rem 0.5rem;font-size:0.75rem;" onclick="cmsDeleteFaq(${f.id})">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+    window.cmsEditFaq = function (id) {
+      const f = allFaqs.find(x => x.id === id);
+      if (!f) return;
+      document.getElementById('faq-edit-id').value = f.id;
+      document.getElementById('faq-modal-title').textContent = 'Edit FAQ';
+      document.getElementById('modal-faq-category').value = f.category || 'general';
+      document.getElementById('modal-faq-status').value = f.status || 'published';
+      document.getElementById('modal-faq-question').value = f.question || '';
+      document.getElementById('modal-faq-answer').value = f.answer || '';
+      document.getElementById('faq-modal').removeAttribute('hidden');
+    };
+    window.cmsDeleteFaq = async function (id) {
+      if (!confirm('Delete this FAQ?')) return;
+      try {
+        await api(`/api/admin/faqs/${id}`, { method: 'DELETE' });
+        toast('FAQ deleted.');
+        loadFaqs();
+      } catch (err) { toast(err.message, true); }
+    };
+    const addFaqBtn = document.getElementById('btn-add-faq');
+    if (addFaqBtn) {
+      addFaqBtn.addEventListener('click', () => {
+        document.getElementById('faq-edit-id').value = '';
+        document.getElementById('faq-modal-title').textContent = 'Add FAQ';
+        document.getElementById('faq-form').reset();
+        document.getElementById('modal-faq-category').value = 'general';
+        document.getElementById('faq-modal').removeAttribute('hidden');
+      });
+    }
+    const faqForm = document.getElementById('faq-form');
+    if (faqForm) {
+      faqForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('faq-edit-id').value;
+        const payload = {
+          category: document.getElementById('modal-faq-category').value.trim() || 'general',
+          status: document.getElementById('modal-faq-status').value,
+          question: document.getElementById('modal-faq-question').value.trim(),
+          answer: document.getElementById('modal-faq-answer').value.trim(),
+        };
+        try {
+          if (editId) {
+            await api(`/api/admin/faqs/${editId}`, { method: 'PUT', body: JSON.stringify(payload) });
+          } else {
+            await api('/api/admin/faqs', { method: 'POST', body: JSON.stringify(payload) });
+          }
+          toast(editId ? 'FAQ updated!' : 'FAQ added!');
+          document.getElementById('faq-modal').setAttribute('hidden', '');
+          loadFaqs();
+        } catch (err) { toast(err.message, true); }
+      });
+    }
+
     // Initial load of all CMS modules
     loadDashboard();
     loadContent();
@@ -1120,5 +1203,6 @@
     loadCmsGallery();
     loadProjects();
     loadTestimonials();
+    loadFaqs();
   });
 })();

@@ -787,6 +787,9 @@
       <button type="button" class="nav-tab-btn" data-tab="tab-testimonials">
         Testimonials <span class="tab-counter" id="counter-testimonials">0</span>
       </button>
+      <button type="button" class="nav-tab-btn" data-tab="tab-faqs">
+        FAQs <span class="tab-counter" id="counter-faqs">0</span>
+      </button>
       <button type="button" class="nav-tab-btn" data-tab="tab-locations">
         Locations <span class="tab-counter" id="counter-locations">8</span>
       </button>
@@ -794,7 +797,7 @@
         Service Images <span class="tab-counter" id="counter-images">17</span>
       </button>
       <button type="button" class="nav-tab-btn" data-tab="tab-enquiries">
-        Enquiries <span class="tab-counter" id="counter-enquiries">0</span>
+        Leads &amp; Enquiries <span class="tab-counter" id="counter-enquiries">0</span>
       </button>
     </div>
   </nav>
@@ -812,6 +815,10 @@
           <p class="panel-subtitle">Manage every section of occasios.in in real time. Published updates go live automatically without redeploying.</p>
         </div>
         <button type="button" class="btn btn-outline" onclick="cmsLoadDashboard()">&#8635; Refresh Stats</button>
+      </div>
+
+      <div id="persistence-warning" hidden style="margin-bottom:1.25rem;padding:0.9rem 1.15rem;border-radius:6px;background:rgba(230,57,70,0.14);border:1px solid rgba(230,57,70,0.5);color:#FFD6D9;font-size:0.88rem;line-height:1.5;">
+        <strong>Storage Notice:</strong> Running in temporary SQLite mode. Add <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in Vercel Environment Variables so enquiries, gallery uploads, and CMS edits persist permanently across serverless restarts.
       </div>
 
       <div class="kpi-grid">
@@ -1133,31 +1140,50 @@
     </section>
 
     <!-- =====================================================================
-         TAB 5: ENQUIRIES MANAGER
+         TAB 5: LEAD MANAGEMENT & ENQUIRIES CRM
          ===================================================================== -->
     <section class="tab-panel" id="tab-enquiries">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">Client Enquiries &amp; Submissions</h2>
-          <p class="panel-subtitle">All public website contact submissions saved securely to database with address and timestamps.</p>
+          <h2 class="panel-title">Customer Lead Management</h2>
+          <p class="panel-subtitle">Track enquiries from New to Won, assign team members, set follow-up dates, and export leads.</p>
         </div>
         <a href="/api/admin/enquiries/export" class="btn btn-gold" id="btn-export-csv" download="occasios_enquiries_export.csv">
           &#8681; Export to CSV
         </a>
       </div>
 
+      <div class="kpi-grid" id="lead-stats-grid" style="margin-bottom:1.25rem;">
+        <div class="kpi-card"><div class="kpi-label">Total Enquiries</div><div class="kpi-value" id="lead-stat-total">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">New</div><div class="kpi-value" id="lead-stat-new">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Qualified</div><div class="kpi-value" id="lead-stat-qualified">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Quotations Sent</div><div class="kpi-value" id="lead-stat-quoted">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Confirmed (Won)</div><div class="kpi-value" id="lead-stat-won">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Lost</div><div class="kpi-value" id="lead-stat-lost">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Conversion Rate</div><div class="kpi-value" id="lead-stat-conv">0%</div></div>
+      </div>
+
       <div class="dashboard-card">
-        <div class="card-header-bar">
-          <input type="text" class="search-input" id="search-enquiries" placeholder="Search by name, phone, address, or details...">
-          <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <label for="filter-enquiry-status" style="font-size: 0.85rem; color: var(--color-text-muted);">Status:</label>
+        <div class="card-header-bar" style="flex-wrap:wrap;gap:0.75rem;">
+          <input type="text" class="search-input" id="search-enquiries" placeholder="Search name, phone, email, location, notes...">
+          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+            <label for="filter-enquiry-status" style="font-size:0.82rem;color:var(--color-text-muted);">Status:</label>
             <select id="filter-enquiry-status" class="filter-select">
               <option value="All">All Statuses</option>
               <option value="New">New</option>
               <option value="Contacted">Contacted</option>
-              <option value="Confirmed">Confirmed</option>
-              <option value="Archived">Archived</option>
+              <option value="Qualified">Qualified</option>
+              <option value="Quotation Sent">Quotation Sent</option>
+              <option value="Follow-up">Follow-up</option>
+              <option value="Won">Won</option>
+              <option value="Lost">Lost</option>
             </select>
+            <label for="filter-enquiry-service" style="font-size:0.82rem;color:var(--color-text-muted);">Service:</label>
+            <select id="filter-enquiry-service" class="filter-select">
+              <option value="All">All Services</option>
+            </select>
+            <input type="date" id="filter-enquiry-from" class="filter-select" title="From date" aria-label="From date">
+            <input type="date" id="filter-enquiry-to" class="filter-select" title="To date" aria-label="To date">
           </div>
         </div>
 
@@ -1165,20 +1191,50 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th style="width: 50px;">ID</th>
-                <th style="width: 160px;">Client Name</th>
-                <th style="width: 140px;">Phone</th>
-                <th style="width: 180px;">Address / City</th>
-                <th style="width: 130px;">Occasion</th>
-                <th style="width: 110px;">Preferred Date</th>
-                <th>Client Message</th>
-                <th style="width: 130px;">Status</th>
-                <th style="width: 140px;">Submitted</th>
-                <th style="width: 80px; text-align: right;">Action</th>
+                <th style="width:45px;">ID</th>
+                <th style="width:175px;">Client</th>
+                <th style="width:185px;">Event &amp; Location</th>
+                <th style="width:130px;">Guests / Budget</th>
+                <th style="width:110px;">Source</th>
+                <th style="width:135px;">Status</th>
+                <th style="width:150px;">Follow-up / Notes</th>
+                <th style="width:120px;">Received</th>
+                <th style="width:120px;text-align:right;">Action</th>
               </tr>
             </thead>
             <tbody id="enquiries-table-body">
-              <tr><td colspan="10" style="text-align: center; padding: 2rem;">Loading enquiries...</td></tr>
+              <tr><td colspan="9" style="text-align:center;padding:2rem;">Loading enquiries...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB: FAQS MANAGER
+         ===================================================================== -->
+    <section class="tab-panel" id="tab-faqs">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Frequently Asked Questions</h2>
+          <p class="panel-subtitle">Manage published FAQs shown on the homepage and service pages.</p>
+        </div>
+        <button type="button" class="btn btn-gold" id="btn-add-faq">+ Add FAQ</button>
+      </div>
+      <div class="dashboard-card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:140px;">Category</th>
+                <th style="width:280px;">Question</th>
+                <th>Answer</th>
+                <th style="width:100px;">Status</th>
+                <th style="width:150px;text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="faqs-table-body">
+              <tr><td colspan="5" style="text-align:center;padding:2rem;">Loading FAQs...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1219,11 +1275,11 @@
                 <div id="service-upload-placeholder" style="text-align:center; color:var(--color-text-muted);">
                   <div style="font-size:1.8rem; margin-bottom:0.35rem;">📷</div>
                   <p style="font-weight:600; color:var(--color-gold-warm);">Click to choose photo from device</p>
-                  <p style="font-size:0.75rem; margin-top:0.25rem; color:var(--color-text-faint);">JPG, PNG, WEBP, SVG · Up to 15MB</p>
+                  <p style="font-size:0.75rem; margin-top:0.25rem; color:var(--color-text-faint);">JPG, PNG, WEBP · Up to 15MB</p>
                 </div>
               </div>
             </div>
-            <input type="file" id="modal-service-file" style="display:none;" accept="image/jpeg,image/png,image/webp,image/svg+xml">
+            <input type="file" id="modal-service-file" style="display:none;" accept="image/jpeg,image/png,image/webp">
             <input type="hidden" id="modal-service-image" value="assets/gallery/mandap-decor.svg">
             <p id="service-file-name" style="margin-top:0.4rem; font-size:0.8rem; color:var(--color-gold-warm);"></p>
           </div>
@@ -1540,6 +1596,101 @@
         <button type="button" class="modal-close-btn" data-close="media-preview-modal">&times;</button>
       </div>
       <div class="modal-body" id="media-preview-body" style="align-items:center;justify-content:center;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 8: EDIT LEAD DETAILS -->
+  <div class="modal-backdrop" id="lead-edit-modal" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="lead-edit-title">Manage Lead</h3>
+        <button type="button" class="modal-close-btn" data-close="lead-edit-modal">&times;</button>
+      </div>
+      <form id="lead-edit-form">
+        <div class="modal-body">
+          <input type="hidden" id="lead-edit-id" value="">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+            <div class="form-group">
+              <label for="lead-edit-status" class="form-label">Lead Status</label>
+              <select id="lead-edit-status" class="form-control">
+                <option value="New">New</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Qualified">Qualified</option>
+                <option value="Quotation Sent">Quotation Sent</option>
+                <option value="Follow-up">Follow-up</option>
+                <option value="Won">Won</option>
+                <option value="Lost">Lost</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="lead-edit-assignee" class="form-label">Assigned Team Member</label>
+              <input type="text" id="lead-edit-assignee" class="form-control" placeholder="e.g. Nibedita / Ankit">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+            <div class="form-group">
+              <label for="lead-edit-followup" class="form-label">Follow-up Date</label>
+              <input type="date" id="lead-edit-followup" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="lead-edit-budget" class="form-label">Approximate Budget</label>
+              <input type="text" id="lead-edit-budget" class="form-control" placeholder="e.g. ₹5–10 Lakhs">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="lead-edit-guests" class="form-label">Expected Guests</label>
+            <input type="text" id="lead-edit-guests" class="form-control" placeholder="e.g. 250–300">
+          </div>
+          <div class="form-group">
+            <label for="lead-edit-notes" class="form-label">Internal Notes</label>
+            <textarea id="lead-edit-notes" class="form-control" rows="4" placeholder="Call summary, venue details, quotation sent..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="lead-edit-modal">Cancel</button>
+          <button type="submit" class="btn btn-gold">Save Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 9: ADD / EDIT FAQ -->
+  <div class="modal-backdrop" id="faq-modal" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="faq-modal-title">Add FAQ</h3>
+        <button type="button" class="modal-close-btn" data-close="faq-modal">&times;</button>
+      </div>
+      <form id="faq-form">
+        <div class="modal-body">
+          <input type="hidden" id="faq-edit-id" value="">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+            <div class="form-group">
+              <label for="modal-faq-category" class="form-label">Category / Page Slug</label>
+              <input type="text" id="modal-faq-category" class="form-control" value="general" placeholder="general or service slug">
+            </div>
+            <div class="form-group">
+              <label for="modal-faq-status" class="form-label">Status</label>
+              <select id="modal-faq-status" class="form-control">
+                <option value="published">Published (Live)</option>
+                <option value="draft">Draft (Hidden)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="modal-faq-question" class="form-label">Question *</label>
+            <input type="text" id="modal-faq-question" class="form-control" required placeholder="e.g. How early should we book OCCASIOS?">
+          </div>
+          <div class="form-group">
+            <label for="modal-faq-answer" class="form-label">Answer *</label>
+            <textarea id="modal-faq-answer" class="form-control" rows="4" required placeholder="Clear, helpful answer..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="faq-modal">Cancel</button>
+          <button type="submit" class="btn btn-gold">Save FAQ</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2456,17 +2607,38 @@
       };
 
       // -----------------------------------------------------------------------
-      // 5. ENQUIRIES MANAGER
+      // 5. LEAD MANAGEMENT & ENQUIRIES CRM
       // -----------------------------------------------------------------------
       let allEnquiries = [];
+      const LEAD_STATUSES = ['New', 'Contacted', 'Qualified', 'Quotation Sent', 'Follow-up', 'Won', 'Lost'];
+
+      function renderLeadStats(stats) {
+        if (!stats) return;
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        set('lead-stat-total', stats.total ?? 0);
+        set('lead-stat-new', stats.new ?? 0);
+        set('lead-stat-qualified', stats.qualified ?? 0);
+        set('lead-stat-quoted', stats.quotation_sent ?? 0);
+        set('lead-stat-won', stats.won ?? 0);
+        set('lead-stat-lost', stats.lost ?? 0);
+        set('lead-stat-conv', (stats.conversion_rate ?? 0) + '%');
+      }
 
       async function loadEnquiries() {
         try {
           const res = await fetch('/api/admin/enquiries');
           const data = await res.json();
           if (data.success) {
-            allEnquiries = data.enquiries;
-            renderEnquiriesTable(allEnquiries);
+            allEnquiries = data.enquiries || [];
+            renderLeadStats(data.stats);
+            const svcSelect = document.getElementById('filter-enquiry-service');
+            if (svcSelect) {
+              const prev = svcSelect.value || 'All';
+              const svcs = [...new Set(allEnquiries.map(e => e.event_type).filter(Boolean))];
+              svcSelect.innerHTML = '<option value="All">All Services</option>' +
+                svcs.map(s => `<option value="${escapeHtml(s)}" ${prev === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
+            }
+            applyEnquiryFilter();
             document.getElementById('counter-enquiries').textContent = allEnquiries.length;
           }
         } catch (e) {
@@ -2477,57 +2649,137 @@
       function renderEnquiriesTable(enquiries) {
         const tbody = document.getElementById('enquiries-table-body');
         if (!enquiries.length) {
-          tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 2rem;">No enquiries recorded yet.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2rem;">No enquiries match your filters.</td></tr>';
           return;
         }
 
-        tbody.innerHTML = enquiries.map(e => `
+        tbody.innerHTML = enquiries.map(e => {
+          const st = e.status === 'Confirmed' ? 'Won' : (e.status === 'Archived' ? 'Lost' : (e.status || 'New'));
+          const opts = LEAD_STATUSES.map(s => `<option value="${s}" ${st === s ? 'selected' : ''}>${s}</option>`).join('');
+          return `
           <tr>
             <td><strong>#${e.id}</strong></td>
-            <td><strong style="color: var(--color-gold-light);">${escapeHtml(e.name)}</strong></td>
-            <td><a href="tel:${escapeHtml(e.phone)}" style="color: var(--color-gold-warm); text-decoration: underline;">${escapeHtml(e.phone)}</a></td>
-            <td>${escapeHtml(e.address)}</td>
-            <td><span class="has-image-badge">${escapeHtml(e.event_type || 'General')}</span></td>
-            <td>${escapeHtml(e.preferred_date || 'Flexible')}</td>
-            <td style="max-width: 260px; font-size: 0.85rem; color: var(--color-text-muted);">${escapeHtml(e.message || '—')}</td>
             <td>
-              <select class="filter-select" style="padding: 0.3rem 0.5rem; font-size: 0.8rem;" onchange="updateEnquiryStatus(${e.id}, this.value)">
-                <option value="New" ${e.status === 'New' ? 'selected' : ''}>New</option>
-                <option value="Contacted" ${e.status === 'Contacted' ? 'selected' : ''}>Contacted</option>
-                <option value="Confirmed" ${e.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
-                <option value="Archived" ${e.status === 'Archived' ? 'selected' : ''}>Archived</option>
+              <strong style="color: var(--color-gold-light);">${escapeHtml(e.name)}</strong><br>
+              <a href="tel:${escapeHtml(e.phone)}" style="color: var(--color-gold-warm); font-size:0.82rem; text-decoration: underline;">${escapeHtml(e.phone)}</a>
+              ${e.email ? `<br><span style="font-size:0.76rem;color:var(--color-text-faint);">${escapeHtml(e.email)}</span>` : ''}
+            </td>
+            <td>
+              <span class="has-image-badge">${escapeHtml(e.event_type || 'General')}</span><br>
+              <span style="font-size:0.82rem;">${escapeHtml(e.address)}</span>
+              ${e.preferred_date ? `<br><span style="font-size:0.78rem;color:var(--color-text-faint);">Date: ${escapeHtml(e.preferred_date)}</span>` : ''}
+            </td>
+            <td style="font-size:0.82rem;">
+              ${e.guest_count ? `Guests: ${escapeHtml(e.guest_count)}<br>` : ''}
+              ${e.budget ? `<span style="color:var(--color-gold-warm);">${escapeHtml(e.budget)}</span>` : '—'}
+            </td>
+            <td style="font-size:0.78rem;color:var(--color-text-faint);">${escapeHtml(e.source_page || '/')}</td>
+            <td>
+              <select class="filter-select" style="padding: 0.3rem 0.45rem; font-size: 0.8rem;" onchange="updateEnquiryStatus(${e.id}, this.value)">
+                ${opts}
               </select>
             </td>
-            <td style="font-size: 0.8rem; color: var(--color-text-faint); white-space: nowrap;">${escapeHtml(e.created_at)}</td>
-            <td style="text-align: right;">
+            <td style="max-width: 210px; font-size: 0.8rem; color: var(--color-text-muted);">
+              ${e.assigned_to ? `<strong>Owner:</strong> ${escapeHtml(e.assigned_to)}<br>` : ''}
+              ${e.follow_up_date ? `<strong>Follow-up:</strong> ${escapeHtml(e.follow_up_date)}<br>` : ''}
+              ${escapeHtml(e.notes || e.message || '—')}
+            </td>
+            <td style="font-size: 0.78rem; color: var(--color-text-faint); white-space: nowrap;">${escapeHtml((e.created_at || '').slice(0, 16).replace('T', ' '))}</td>
+            <td style="text-align: right; white-space:nowrap;">
+              <button type="button" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; margin-right:0.25rem;" onclick="openLeadEditModal(${e.id})">Manage</button>
               <button type="button" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="deleteEnquiry(${e.id})">Delete</button>
             </td>
-          </tr>
-        `).join('');
+          </tr>`;
+        }).join('');
       }
 
-      // Filter & Search enquiries
       function applyEnquiryFilter() {
         const search = document.getElementById('search-enquiries').value.toLowerCase().trim();
         const status = document.getElementById('filter-enquiry-status').value;
+        const service = document.getElementById('filter-enquiry-service')?.value || 'All';
+        const fromD = document.getElementById('filter-enquiry-from')?.value || '';
+        const toD = document.getElementById('filter-enquiry-to')?.value || '';
 
         let filtered = allEnquiries;
         if (status !== 'All') {
-          filtered = filtered.filter(e => e.status === status);
+          filtered = filtered.filter(e => {
+            const st = e.status === 'Confirmed' ? 'Won' : (e.status === 'Archived' ? 'Lost' : e.status);
+            return st === status;
+          });
+        }
+        if (service !== 'All') {
+          filtered = filtered.filter(e => (e.event_type || '') === service);
+        }
+        if (fromD) {
+          filtered = filtered.filter(e => (e.created_at || '').slice(0, 10) >= fromD);
+        }
+        if (toD) {
+          filtered = filtered.filter(e => (e.created_at || '').slice(0, 10) <= toD);
         }
         if (search) {
-          filtered = filtered.filter(e => 
-            e.name.toLowerCase().includes(search) ||
-            e.phone.toLowerCase().includes(search) ||
-            e.address.toLowerCase().includes(search) ||
-            (e.message && e.message.toLowerCase().includes(search))
+          filtered = filtered.filter(e =>
+            (e.name || '').toLowerCase().includes(search) ||
+            (e.phone || '').toLowerCase().includes(search) ||
+            (e.email || '').toLowerCase().includes(search) ||
+            (e.address || '').toLowerCase().includes(search) ||
+            (e.notes || '').toLowerCase().includes(search) ||
+            (e.assigned_to || '').toLowerCase().includes(search) ||
+            (e.message || '').toLowerCase().includes(search)
           );
         }
         renderEnquiriesTable(filtered);
       }
 
-      document.getElementById('search-enquiries').addEventListener('input', applyEnquiryFilter);
-      document.getElementById('filter-enquiry-status').addEventListener('change', applyEnquiryFilter);
+      ['search-enquiries', 'filter-enquiry-status', 'filter-enquiry-service', 'filter-enquiry-from', 'filter-enquiry-to'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(id === 'search-enquiries' ? 'input' : 'change', applyEnquiryFilter);
+      });
+
+      window.openLeadEditModal = function(id) {
+        const e = allEnquiries.find(x => x.id === id);
+        if (!e) return;
+        document.getElementById('lead-edit-id').value = id;
+        document.getElementById('lead-edit-title').textContent = `Manage Lead #${id} — ${e.name}`;
+        document.getElementById('lead-edit-status').value = LEAD_STATUSES.includes(e.status) ? e.status : 'New';
+        document.getElementById('lead-edit-assignee').value = e.assigned_to || '';
+        document.getElementById('lead-edit-followup').value = e.follow_up_date || '';
+        document.getElementById('lead-edit-budget').value = e.budget || '';
+        document.getElementById('lead-edit-guests').value = e.guest_count || '';
+        document.getElementById('lead-edit-notes').value = e.notes || '';
+        document.getElementById('lead-edit-modal').removeAttribute('hidden');
+      };
+
+      const leadEditForm = document.getElementById('lead-edit-form');
+      if (leadEditForm) {
+        leadEditForm.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const id = document.getElementById('lead-edit-id').value;
+          const payload = {
+            status: document.getElementById('lead-edit-status').value,
+            assigned_to: document.getElementById('lead-edit-assignee').value,
+            follow_up_date: document.getElementById('lead-edit-followup').value,
+            budget: document.getElementById('lead-edit-budget').value,
+            guest_count: document.getElementById('lead-edit-guests').value,
+            notes: document.getElementById('lead-edit-notes').value,
+          };
+          try {
+            const res = await fetch(`/api/admin/enquiries/${id}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+              document.getElementById('lead-edit-modal').setAttribute('hidden', '');
+              showToast(`Lead #${id} updated.`);
+              loadEnquiries();
+            } else {
+              showToast('Failed to update lead.');
+            }
+          } catch (err) {
+            showToast('Failed to update lead.');
+          }
+        });
+      }
 
       window.updateEnquiryStatus = async function(id, newStatus) {
         try {

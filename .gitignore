@@ -22,6 +22,7 @@ env/
 .env
 .env.local
 .env.production
+.session_secret
 
 # OS
 .DS_Store
