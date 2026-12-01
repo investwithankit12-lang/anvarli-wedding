@@ -1700,6 +1700,25 @@
   <!-- Admin Controller Script -->
   <script>
     (function () {
+      const origFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+        if (url.startsWith('/api/admin/')) {
+          const tok = localStorage.getItem('occasios_admin_token') || localStorage.getItem('anvarli_admin_token');
+          const opts = Object.assign({ credentials: 'same-origin' }, init || {});
+          const headers = new Headers(opts.headers || {});
+          if (tok && !headers.has('Authorization')) {
+            headers.set('Authorization', 'Bearer ' + tok);
+          }
+          opts.headers = headers;
+          return origFetch(input, opts);
+        }
+        return origFetch(input, init);
+      };
+    })();
+  </script>
+  <script>
+    (function () {
       'use strict';
 
       // Verify Session Auth
@@ -1740,11 +1759,10 @@
       document.getElementById('logout-btn').addEventListener('click', async () => {
         try {
           await fetch('/api/admin/logout', { method: 'POST' });
-          localStorage.removeItem('anvarli_admin_token');
-          window.location.href = '/admin/login';
-        } catch (e) {
-          window.location.href = '/admin/login';
-        }
+        } catch (e) {}
+        localStorage.removeItem('anvarli_admin_token');
+        localStorage.removeItem('occasios_admin_token');
+        window.location.href = '/admin/login';
       });
 
       // Tabs Switcher

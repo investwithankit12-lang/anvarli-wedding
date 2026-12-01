@@ -387,6 +387,7 @@
         try {
           const res = await fetch('/api/admin/login', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: {
               'Content-Type': 'application/json'
             },
@@ -400,6 +401,7 @@
             // Save token to localStorage as backup for Authorization header
             if (data.token) {
               localStorage.setItem('anvarli_admin_token', data.token);
+              localStorage.setItem('occasios_admin_token', data.token);
             }
             window.location.href = '/admin';
           } else {
