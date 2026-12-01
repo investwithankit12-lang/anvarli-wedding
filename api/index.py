@@ -630,18 +630,8 @@ def _load_session_secret():
         return env_sec
     if SUPABASE_KEY:
         return hashlib.sha256(("occasios-sess:" + SUPABASE_KEY).encode()).hexdigest()
-    sec_path = "/tmp/.occasios_session_secret" if os.environ.get("VERCEL") else os.path.join(os.path.dirname(__file__), "..", ".session_secret")
-    try:
-        if os.path.isfile(sec_path):
-            val = open(sec_path, "r", encoding="utf-8").read().strip()
-            if len(val) >= 32:
-                return val
-        val = secrets.token_hex(32)
-        with open(sec_path, "w", encoding="utf-8") as f:
-            f.write(val)
-        return val
-    except Exception:
-        return secrets.token_hex(32)
+    # Deterministic fallback across Vercel serverless instances when no env secret is configured yet
+    return hashlib.sha256((ADMIN_USERNAME + ":" + ADMIN_PASSWORD_HASH + ":occasios").encode()).hexdigest()
 
 _SESSION_SECRET = _load_session_secret()
 

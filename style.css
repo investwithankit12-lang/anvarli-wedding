@@ -2337,3 +2337,47 @@ a.district-badge:hover {
   border-color: var(--color-gold);
   transform: translateY(-1px);
 }
+
+/* ==========================================================================
+   Subtle Royal Luxury Polish (Gold Hairlines, Velvet Elevation, Sheen)
+   ========================================================================== */
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.section-label::before {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-gold));
+}
+
+.why-card,
+.intro-highlight-card,
+.inclusion-card,
+.form-container,
+.service-area-panel {
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(251, 240, 204, 0.12);
+}
+
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.22);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 8px 26px rgba(212, 175, 55, 0.38);
+}
+
+.faq-item {
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.faq-item[open] {
+  border-color: rgba(212, 175, 55, 0.65);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(212, 175, 55, 0.12);
+}
