@@ -1711,23 +1711,33 @@ body.has-announcement .site-header { top: var(--announcement-h, 38px); }
   max-width: 1200px;
 }
 
-/* Side-scrolling Gallery Video Reel */
+/* Side-scrolling Gallery Video Reel (Continuous Sideways Loop) */
 .video-reel-wrapper {
   margin: 0 auto 2.75rem;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-gold-border) transparent;
+  overflow: hidden;
+  position: relative;
   padding-bottom: 0.65rem;
+  mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
 }
-.video-reel-wrapper::-webkit-scrollbar { height: 6px; }
-.video-reel-wrapper::-webkit-scrollbar-thumb { background: var(--color-gold-border); border-radius: 999px; }
 .video-reel-track {
   display: flex;
   gap: 1.15rem;
   width: max-content;
+  animation: videoReelLoop 45s linear infinite;
+  will-change: transform;
+}
+.video-reel-wrapper:hover .video-reel-track,
+.video-reel-wrapper:focus-within .video-reel-track {
+  animation-play-state: paused;
+}
+@keyframes videoReelLoop {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-reel-wrapper { overflow-x: auto; mask-image: none; -webkit-mask-image: none; }
+  .video-reel-track { animation: none; }
 }
 .video-reel-card {
   position: relative;
@@ -2301,4 +2311,29 @@ a.district-badge:hover {
   display: flex;
   gap: 0.6rem;
   margin-top: 0.75rem;
+}
+
+/* Discreet Admin "A" Icon in Navbar */
+.admin-icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--color-gold-border);
+  background: rgba(212, 175, 55, 0.10);
+  color: var(--color-gold-light);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.admin-icon-link:hover {
+  background: var(--color-gold);
+  color: var(--color-bg-base);
+  border-color: var(--color-gold);
+  transform: translateY(-1px);
 }

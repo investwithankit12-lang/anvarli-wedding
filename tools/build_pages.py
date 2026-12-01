@@ -431,6 +431,7 @@ HEADER_HTML = """  <div class="announcement-bar" id="announcement-bar" hidden ro
           <li class="nav-item"><a href="/#service-area" class="nav-link">Areas</a></li>
           <li class="nav-item"><a href="/#faq" class="nav-link">FAQ</a></li>
           <li class="nav-item"><a href="#contact" class="nav-link nav-cta-link">Get Quote</a></li>
+          <li class="nav-item"><a href="/admin" class="admin-icon-link" aria-label="Admin Portal" title="Admin Portal">A</a></li>
         </ul>
       </nav>
       <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Toggle navigation menu">

@@ -828,12 +828,12 @@
         if (reel) {
           const vids = items.filter(i => i.type === 'video' && isDirectVideo(safeUrl(i.url)));
           if (vids.length) {
-            reel.innerHTML = vids.map(v => `
-              <button type="button" class="video-reel-card gallery-card" data-type="video" data-url="${esc(safeUrl(v.url))}" data-title="${esc(v.title)}" data-category="${esc(v.category)}" aria-label="Play ${esc(v.title)}">
-                <img src="${esc(posterForVideo(v.url))}" alt="${esc(v.title)}" loading="lazy" decoding="async" width="400" height="530">
-                <span class="video-play-pill">&#9654; Watch</span>
+            const renderReelCard = (v, isClone) => `
+              <button type="button" class="video-reel-card gallery-card" data-type="video" data-url="${esc(safeUrl(v.url))}" data-title="${esc(v.title)}" data-category="${esc(v.category)}"${isClone ? ' aria-hidden="true" tabindex="-1"' : ` aria-label="Play ${esc(v.title)}"`}>
+                <video src="${esc(safeUrl(v.url))}#t=0.1" poster="${esc(posterForVideo(v.url))}" autoplay muted playsinline loop preload="metadata"></video>
                 <div class="video-reel-caption"><span class="video-reel-cat">${esc(v.category)}</span><strong class="video-reel-title">${esc(v.title)}</strong></div>
-              </button>`).join('');
+              </button>`;
+            reel.innerHTML = vids.map(v => renderReelCard(v, false)).join('') + vids.map(v => renderReelCard(v, true)).join('');
           }
         }
         initGalleryLightbox();

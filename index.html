@@ -159,6 +159,7 @@
           <li class="nav-item"><a href="#service-area" class="nav-link">Areas</a></li>
           <li class="nav-item"><a href="#faq" class="nav-link">FAQ</a></li>
           <li class="nav-item"><a href="#contact" class="nav-link nav-cta-link">Get Quote</a></li>
+          <li class="nav-item"><a href="/admin" class="admin-icon-link" aria-label="Admin Portal" title="Admin Portal">A</a></li>
         </ul>
       </nav>
 
@@ -231,37 +232,55 @@
           <p data-cms="services.description" class="section-description">Explore our signature wedding, social, and corporate event services across Kolkata and West Bengal. Select any service to view inclusions or request a custom quotation.</p>
         </header>
 
-        <!-- Lazy Video Highlights Reel (Poster-first for fast mobile performance) -->
+        <!-- Sideways-Looping Video Highlights Reel -->
         <div class="video-reel-wrapper" id="gallery-video-reel" aria-label="Celebration video showcase">
           <div class="video-reel-track" id="video-reel-track">
             <button type="button" class="video-reel-card gallery-card" data-type="video" data-url="/gallery/bengali%20wedding.mp4" data-title="Royal Bengali Wedding Highlights" data-category="Bengali Weddings" aria-label="Play Royal Bengali Wedding Highlights">
-              <img src="/assets/gallery/posters/bengali_wedding.webp" alt="Royal Bengali Wedding Highlights" loading="lazy" decoding="async" width="400" height="530">
-              <span class="video-play-pill">&#9654; Watch</span>
+              <video src="/gallery/bengali%20wedding.mp4#t=0.1" poster="/assets/gallery/posters/bengali_wedding.webp" autoplay muted playsinline loop preload="metadata"></video>
               <div class="video-reel-caption"><span class="video-reel-cat">Bengali Weddings</span><strong class="video-reel-title">Royal Bengali Wedding Highlights</strong></div>
             </button>
             <button type="button" class="video-reel-card gallery-card" data-type="video" data-url="/gallery/saatpake%20badha%20and%20sidurdan.mp4" data-title="Saat Paake Bandha &amp; Sindoor Daan" data-category="Bengali Weddings" aria-label="Play Saat Paake Bandha &amp; Sindoor Daan">
-              <img src="/assets/gallery/posters/saatpake_badha_and_sidurdan.webp" alt="Saat Paake Bandha and Sindoor Daan" loading="lazy" decoding="async" width="400" height="530">
-              <span class="video-play-pill">&#9654; Watch</span>
+              <video src="/gallery/saatpake%20badha%20and%20sidurdan.mp4#t=0.1" poster="/assets/gallery/posters/saatpake_badha_and_sidurdan.webp" autoplay muted playsinline loop preload="metadata"></video>
               <div class="video-reel-caption"><span class="video-reel-cat">Bengali Weddings</span><strong class="video-reel-title">Saat Paake Bandha &amp; Sindoor Daan</strong></div>
             </button>
             <button type="button" class="video-reel-card gallery-card" data-type="video" data-url="/gallery/gaye%20holud.mp4" data-title="Vibrant Gaye Holud Celebration" data-category="Private Celebrations" aria-label="Play Vibrant Gaye Holud Celebration">
-              <img src="/assets/gallery/posters/gaye_holud.webp" alt="Vibrant Gaye Holud Celebration" loading="lazy" decoding="async" width="400" height="530">
-              <span class="video-play-pill">&#9654; Watch</span>
+              <video src="/gallery/gaye%20holud.mp4#t=0.1" poster="/assets/gallery/posters/gaye_holud.webp" autoplay muted playsinline loop preload="metadata"></video>
               <div class="video-reel-caption"><span class="video-reel-cat">Haldi &amp; Gaye Holud</span><strong class="video-reel-title">Vibrant Gaye Holud Celebration</strong></div>
             </button>
             <button type="button" class="video-reel-card gallery-card" data-type="video" data-url="/gallery/recepion.mp4" data-title="Royal Wedding Reception Gala" data-category="Reception" aria-label="Play Royal Wedding Reception Gala">
-              <img src="/assets/gallery/posters/recepion.webp" alt="Royal Wedding Reception Gala" loading="lazy" decoding="async" width="400" height="530">
-              <span class="video-play-pill">&#9654; Watch</span>
+              <video src="/gallery/recepion.mp4#t=0.1" poster="/assets/gallery/posters/recepion.webp" autoplay muted playsinline loop preload="metadata"></video>
               <div class="video-reel-caption"><span class="video-reel-cat">Reception</span><strong class="video-reel-title">Royal Wedding Reception Gala</strong></div>
             </button>
             <button type="button" class="video-reel-card gallery-card" data-type="video" data-url="/gallery/mehendi.mp4" data-title="Colour-Led Mehendi Soiree" data-category="Private Celebrations" aria-label="Play Colour-Led Mehendi Soiree">
-              <img src="/assets/gallery/posters/mehendi.webp" alt="Colour-Led Mehendi Soiree" loading="lazy" decoding="async" width="400" height="530">
-              <span class="video-play-pill">&#9654; Watch</span>
+              <video src="/gallery/mehendi.mp4#t=0.1" poster="/assets/gallery/posters/mehendi.webp" autoplay muted playsinline loop preload="metadata"></video>
               <div class="video-reel-caption"><span class="video-reel-cat">Mehendi</span><strong class="video-reel-title">Colour-Led Mehendi Soiree</strong></div>
             </button>
             <button type="button" class="video-reel-card gallery-card" data-type="video" data-url="/gallery/engagement.mp4" data-title="Aashirbaad &amp; Ring Ceremony" data-category="Engagement" aria-label="Play Aashirbaad &amp; Ring Ceremony">
-              <img src="/assets/gallery/posters/engagement.webp" alt="Aashirbaad and Ring Ceremony" loading="lazy" decoding="async" width="400" height="530">
-              <span class="video-play-pill">&#9654; Watch</span>
+              <video src="/gallery/engagement.mp4#t=0.1" poster="/assets/gallery/posters/engagement.webp" autoplay muted playsinline loop preload="metadata"></video>
+              <div class="video-reel-caption"><span class="video-reel-cat">Engagement</span><strong class="video-reel-title">Aashirbaad &amp; Ring Ceremony</strong></div>
+            </button>
+            <button type="button" class="video-reel-card gallery-card" data-type="video" data-url="/gallery/bengali%20wedding.mp4" data-title="Royal Bengali Wedding Highlights" data-category="Bengali Weddings" aria-hidden="true" tabindex="-1">
+              <video src="/gallery/bengali%20wedding.mp4#t=0.1" poster="/assets/gallery/posters/bengali_wedding.webp" autoplay muted playsinline loop preload="metadata"></video>
+              <div class="video-reel-caption"><span class="video-reel-cat">Bengali Weddings</span><strong class="video-reel-title">Royal Bengali Wedding Highlights</strong></div>
+            </button>
+            <button type="button" class="video-reel-card gallery-card" data-type="video" data-url="/gallery/saatpake%20badha%20and%20sidurdan.mp4" data-title="Saat Paake Bandha &amp; Sindoor Daan" data-category="Bengali Weddings" aria-hidden="true" tabindex="-1">
+              <video src="/gallery/saatpake%20badha%20and%20sidurdan.mp4#t=0.1" poster="/assets/gallery/posters/saatpake_badha_and_sidurdan.webp" autoplay muted playsinline loop preload="metadata"></video>
+              <div class="video-reel-caption"><span class="video-reel-cat">Bengali Weddings</span><strong class="video-reel-title">Saat Paake Bandha &amp; Sindoor Daan</strong></div>
+            </button>
+            <button type="button" class="video-reel-card gallery-card" data-type="video" data-url="/gallery/gaye%20holud.mp4" data-title="Vibrant Gaye Holud Celebration" data-category="Private Celebrations" aria-hidden="true" tabindex="-1">
+              <video src="/gallery/gaye%20holud.mp4#t=0.1" poster="/assets/gallery/posters/gaye_holud.webp" autoplay muted playsinline loop preload="metadata"></video>
+              <div class="video-reel-caption"><span class="video-reel-cat">Haldi &amp; Gaye Holud</span><strong class="video-reel-title">Vibrant Gaye Holud Celebration</strong></div>
+            </button>
+            <button type="button" class="video-reel-card gallery-card" data-type="video" data-url="/gallery/recepion.mp4" data-title="Royal Wedding Reception Gala" data-category="Reception" aria-hidden="true" tabindex="-1">
+              <video src="/gallery/recepion.mp4#t=0.1" poster="/assets/gallery/posters/recepion.webp" autoplay muted playsinline loop preload="metadata"></video>
+              <div class="video-reel-caption"><span class="video-reel-cat">Reception</span><strong class="video-reel-title">Royal Wedding Reception Gala</strong></div>
+            </button>
+            <button type="button" class="video-reel-card gallery-card" data-type="video" data-url="/gallery/mehendi.mp4" data-title="Colour-Led Mehendi Soiree" data-category="Private Celebrations" aria-hidden="true" tabindex="-1">
+              <video src="/gallery/mehendi.mp4#t=0.1" poster="/assets/gallery/posters/mehendi.webp" autoplay muted playsinline loop preload="metadata"></video>
+              <div class="video-reel-caption"><span class="video-reel-cat">Mehendi</span><strong class="video-reel-title">Colour-Led Mehendi Soiree</strong></div>
+            </button>
+            <button type="button" class="video-reel-card gallery-card" data-type="video" data-url="/gallery/engagement.mp4" data-title="Aashirbaad &amp; Ring Ceremony" data-category="Engagement" aria-hidden="true" tabindex="-1">
+              <video src="/gallery/engagement.mp4#t=0.1" poster="/assets/gallery/posters/engagement.webp" autoplay muted playsinline loop preload="metadata"></video>
               <div class="video-reel-caption"><span class="video-reel-cat">Engagement</span><strong class="video-reel-title">Aashirbaad &amp; Ring Ceremony</strong></div>
             </button>
           </div>
