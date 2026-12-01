@@ -1,76 +1,267 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": false,
   "functions": {
     "api/index.py": {
       "maxDuration": 30
     }
   },
   "redirects": [
-    { "source": "/admin.html", "destination": "/admin", "permanent": true },
-    { "source": "/login.html", "destination": "/admin/login", "permanent": true }
+    {
+      "source": "/admin.html",
+      "destination": "/admin",
+      "permanent": true
+    },
+    {
+      "source": "/login.html",
+      "destination": "/admin/login",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/api/:path*",   "destination": "/api/index.py" },
-    { "source": "/admin/login",  "destination": "/login.html" },
-    { "source": "/admin",        "destination": "/admin.html" },
-    { "source": "/admin/",       "destination": "/admin.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/admin/login",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/wedding-management",
+      "destination": "/wedding-management.html"
+    },
+    {
+      "source": "/bengali-wedding-planning",
+      "destination": "/bengali-wedding-planning.html"
+    },
+    {
+      "source": "/wedding-decoration",
+      "destination": "/wedding-decoration.html"
+    },
+    {
+      "source": "/reception-management",
+      "destination": "/reception-management.html"
+    },
+    {
+      "source": "/engagement-ceremony-management",
+      "destination": "/engagement-ceremony-management.html"
+    },
+    {
+      "source": "/birthday-party-planning",
+      "destination": "/birthday-party-planning.html"
+    },
+    {
+      "source": "/anniversary-celebrations",
+      "destination": "/anniversary-celebrations.html"
+    },
+    {
+      "source": "/corporate-event-management",
+      "destination": "/corporate-event-management.html"
+    },
+    {
+      "source": "/private-parties",
+      "destination": "/private-parties.html"
+    },
+    {
+      "source": "/catering-management",
+      "destination": "/catering-management.html"
+    },
+    {
+      "source": "/haldi-mehendi-ceremonies",
+      "destination": "/haldi-mehendi-ceremonies.html"
+    },
+    {
+      "source": "/wedding-photography-coordination",
+      "destination": "/wedding-photography-coordination.html"
+    },
+    {
+      "source": "/destination-wedding-planning",
+      "destination": "/destination-wedding-planning.html"
+    },
+    {
+      "source": "/cultural-events",
+      "destination": "/cultural-events.html"
+    },
+    {
+      "source": "/social-events",
+      "destination": "/social-events.html"
+    },
+    {
+      "source": "/wedding-planner-kolkata",
+      "destination": "/wedding-planner-kolkata.html"
+    },
+    {
+      "source": "/wedding-planner-salt-lake",
+      "destination": "/wedding-planner-salt-lake.html"
+    },
+    {
+      "source": "/wedding-planner-new-town",
+      "destination": "/wedding-planner-new-town.html"
+    },
+    {
+      "source": "/wedding-planner-rajarhat",
+      "destination": "/wedding-planner-rajarhat.html"
+    },
+    {
+      "source": "/event-management-howrah",
+      "destination": "/event-management-howrah.html"
+    },
+    {
+      "source": "/wedding-planner-barasat",
+      "destination": "/wedding-planner-barasat.html"
+    },
+    {
+      "source": "/wedding-planner-madhyamgram",
+      "destination": "/wedding-planner-madhyamgram.html"
+    },
+    {
+      "source": "/wedding-planner-dum-dum",
+      "destination": "/wedding-planner-dum-dum.html"
+    },
+    {
+      "source": "/wedding-planner-sodepur",
+      "destination": "/wedding-planner-sodepur.html"
+    },
+    {
+      "source": "/wedding-planner-belgharia",
+      "destination": "/wedding-planner-belgharia.html"
+    },
+    {
+      "source": "/wedding-planner-garia",
+      "destination": "/wedding-planner-garia.html"
+    },
+    {
+      "source": "/wedding-planner-jadavpur",
+      "destination": "/wedding-planner-jadavpur.html"
+    },
+    {
+      "source": "/wedding-decoration-kolkata",
+      "destination": "/wedding-decoration-kolkata.html"
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy-policy.html"
+    },
+    {
+      "source": "/terms-and-conditions",
+      "destination": "/terms-and-conditions.html"
+    },
+    {
+      "source": "/cancellation-policy",
+      "destination": "/cancellation-policy.html"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     },
     {
       "source": "/admin(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
-        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate"
+        }
       ]
     },
     {
       "source": "/api/admin/(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-        { "key": "Cache-Control", "value": "no-store" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
       ]
     },
     {
       "source": "/assets/:path*",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/gallery/:path*",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/(.*)\\.js",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/(.*)\\.css",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/favicon.ico",
       "headers": [
-        { "key": "Content-Type", "value": "image/x-icon" },
-        { "key": "Cache-Control", "value": "public, max-age=604800" }
+        {
+          "key": "Content-Type",
+          "value": "image/x-icon"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
       ]
     },
     {
       "source": "/(favicon\\.png|favicon-96\\.png|apple-touch-icon\\.png)",
       "headers": [
-        { "key": "Content-Type", "value": "image/png" },
-        { "key": "Cache-Control", "value": "public, max-age=604800" }
+        {
+          "key": "Content-Type",
+          "value": "image/png"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
       ]
     }
   ]
