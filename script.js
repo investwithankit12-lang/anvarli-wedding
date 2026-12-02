@@ -524,6 +524,13 @@
 
         trackEvent('generate_lead', { event_type: enquiryData.eventType, location: enquiryData.address });
         trackEvent('quote_request', { event_type: enquiryData.eventType });
+        if (!data.duplicate && typeof window.gtag === 'function') {
+          window.gtag('event', 'conversion', {
+            'send_to': 'AW-18600715836/rLXUCND4ksEdELzMwaVF',
+            'value': 1.0,
+            'currency': 'INR'
+          });
+        }
 
         const ownerPhone = '916297194589';
         const lines = [
